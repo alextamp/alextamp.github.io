@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Πώς να βγάλεις 19</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;600;800;900&display=swap">
+<style>
+/* Layout: one column of chunky sticker blocks on electric blue. Single committed look, no dark/light switch. */
+:root{
+  --blue:#2A1BFF; --ink:#111111; --paper:#FFFFFF; --yellow:#FFE14D; --pink:#FF4FA3; --mint:#3DDC97; --lilac:#D5D8FF;
+  --font:'Commissioner',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+}
+*{box-sizing:border-box}
+html{overflow-x:clip}
+body{
+  background:var(--blue);color:var(--ink);font-family:var(--font);font-size:18px;line-height:1.5;
+  padding-block:0 72px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+}
+.wrap{max-width:1000px;margin:0 auto}
+section{padding-top:56px}
+h1,h2,h3{margin:0;line-height:1.05;font-weight:900;text-wrap:balance}
+h1{font-size:clamp(38px,8.5vw,68px);color:#fff;letter-spacing:-.02em}
+h2{font-size:clamp(28px,6vw,44px);color:#fff;margin-bottom:20px}
+p{margin:0}
+.hero{padding-top:40px;display:flex;flex-wrap:wrap;gap:32px;align-items:flex-start}
+.hero-text{flex:1 1 440px;display:flex;flex-direction:column;gap:18px;min-width:0}
+.pill{align-self:flex-start;background:var(--yellow);border:3px solid var(--ink);border-radius:999px;padding:6px 16px;font-weight:800;font-size:14px;transform:rotate(-2deg)}
+.lead{font-size:clamp(18px,3.4vw,22px);line-height:1.45;color:#EEF0FF;max-width:30em}
+.fine{font-size:14px;color:#D5D8FF}
+.guar{align-self:flex-start;font-weight:900;font-size:clamp(17px,3.2vw,20px);line-height:1.3;color:var(--ink);background:var(--yellow);border:3px solid var(--ink);border-radius:14px;padding:12px 16px;box-shadow:4px 4px 0 var(--ink)}
+.cta{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.btn{display:inline-block;padding:15px 24px;font:900 17px var(--font);text-decoration:none;color:var(--ink);background:var(--pink);border:3px solid var(--ink);border-radius:999px;box-shadow:4px 4px 0 var(--ink);cursor:pointer}
+.btn.alt{background:var(--paper)}
+.btn:focus-visible,a:focus-visible,summary:focus-visible,button:focus-visible{outline:4px solid #fff;outline-offset:3px}
+.badge{flex:0 0 280px;width:280px;height:280px;position:relative;margin:0 auto;max-width:100%}
+.disc{position:absolute;inset:14px;background:var(--yellow);border:3px solid var(--ink);border-radius:50%;box-shadow:8px 8px 0 var(--ink);transform:rotate(8deg);display:flex;align-items:center;justify-content:center}
+.disc span{font-size:140px;font-weight:900;letter-spacing:-.06em;line-height:1}
+.blk{border:3px solid var(--ink);border-radius:22px;padding:22px;box-shadow:6px 6px 0 var(--ink);min-width:0}
+.proof{background:var(--mint);display:flex;gap:18px;align-items:center;flex-wrap:wrap;transform:rotate(-.5deg)}
+.proof .n{font-size:54px;font-weight:900;line-height:1}
+.proof p{flex:1 1 260px;font-size:20px;font-weight:600}
+.awards{margin-top:22px;display:flex;flex-direction:column;gap:12px}
+.awards h3{color:#fff;font-size:22px;font-weight:900}
+.aw{background:var(--paper);border:3px solid var(--ink);border-radius:16px;box-shadow:4px 4px 0 var(--ink);padding:14px 18px;display:grid;grid-template-columns:minmax(0,1.1fr) 120px minmax(0,1.6fr);gap:6px 16px;align-items:center}
+.aw .cls{font-weight:900;font-size:18px}
+.aw .cls small{display:block;font-weight:600;font-size:14px;color:#444}
+.aw .gr{font-weight:900;font-size:30px;line-height:1;color:var(--blue)}
+.aw .gr small{display:block;font-weight:700;font-size:13px;color:#444;margin-top:2px}
+.aw .ty{font-size:16px;font-weight:600}
+@media (max-width:640px){.aw{grid-template-columns:1fr 1fr}.aw .ty{grid-column:1 / -1}}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:18px}
+.mod b{font-size:21px;font-weight:900;display:block}
+.mod p{font-size:16px;margin-top:4px}
+.price b.t{font-size:18px;font-weight:900}
+.price .v{font-size:52px;font-weight:900;line-height:1.1;margin:4px 0}
+.price .v small{font-size:17px;font-weight:700}
+.price .d{font-weight:700;font-size:15px}
+@media (min-width:860px){#times .grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}#times .blk{padding:18px}#times .price .v{font-size:40px}#times .price .v small{font-size:14px}#times .price b.t{font-size:16px;display:block;min-height:2.7em}.grid:has(>.mod){grid-template-columns:repeat(3,minmax(0,1fr))}}
+.soon{background:var(--lilac);border-style:dashed}
+.note{color:#D5D8FF;font-size:14px;margin-top:16px}
+button.guar{font-family:var(--font);text-align:left;cursor:pointer;display:block}
+.guar .more{display:block;font-size:14px;font-weight:700;margin-top:4px;text-decoration:underline}
+.terms{background:var(--paper);color:var(--ink);border:3px solid var(--ink);border-radius:14px;box-shadow:4px 4px 0 var(--ink);padding:14px 16px;max-width:34em;font-size:16px;line-height:1.5}
+.terms p+p{margin-top:8px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:18px;padding:0;margin:0;list-style:none}
+.steps li b{display:block;font-size:21px;font-weight:900;margin-bottom:4px}
+.steps li{font-size:15px;line-height:1.4;padding:18px}
+@media (min-width:860px){.steps{grid-template-columns:repeat(3,minmax(0,1fr))}.steps li b{font-size:19px}}
+details{background:var(--paper);border:3px solid var(--ink);border-radius:18px;box-shadow:4px 4px 0 var(--ink);padding:14px 18px;margin-bottom:14px}
+summary{font-weight:900;font-size:19px;cursor:pointer}
+details p{margin-top:8px;font-size:17px}
+.contact{background:var(--pink);display:flex;flex-direction:column;gap:10px}
+.contact h2{color:var(--ink);margin:0}
+.contact .num{font-size:28px;font-weight:900;user-select:all}
+.contact .mail{font-size:20px;font-weight:800;overflow-wrap:anywhere;user-select:all}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.toast{font-weight:800;font-size:15px;opacity:0;transition:opacity .2s}
+.toast.on{opacity:1}
+footer{margin-top:28px;color:#D5D8FF;font-size:13px}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div class="hero-text">
+      <div class="pill">ΓΥΜΝΑΣΙΟ · ΛΥΚΕΙΟ</div>
+      <h1>Διαβάζεις, αλλά ο βαθμός δεν σε ικανοποιεί;</h1>
+      <p class="lead">Δεν έβγαλα ποτέ κάτω από 19 και ήρθε η ώρα να μοιραστώ την μυστική μου συνταγή.</p>
+      <div class="cta">
+        <a class="btn alt" href="#proofs">Αποδεικτικά στοιχεία</a>
+        <a class="btn" href="#times">Πάρε τη μυστική συνταγή</a>
+      </div>
+      <button type="button" class="guar" id="guar" aria-expanded="false" aria-controls="guar-terms">Σου εγγυώμαι ότι θα βγάλεις +2 μέσο όρο, αλλιώς τα λεφτά σου πίσω. <span class="more">Δες τους όρους ▾</span></button>
+      <div class="terms" id="guar-terms" hidden>
+        <p>Η επιστροφή χρημάτων αφορά <b>αποκλειστικά τη μυστική συνταγή</b> και <b>ΟΧΙ τις κλήσεις ή το πρόγραμμα καθοδήγησης</b>.</p>
+        <p>Αν δεν έχεις βγάλει τουλάχιστον +2 μέσο όρο στην επόμενη τάξη (π.χ. έβγαλες 14 μέσο όρο στη Β΄ Γυμνασίου και στη Γ΄ Γυμνασίου έβγαλες κάτω από 16), παίρνεις τα λεφτά σου πίσω, αρκεί να μου δείξεις τους βαθμούς σου.</p>
+        <p>Η εγγύηση μετράει μέχρι το 19: αν έχεις 18 και βγάλεις 19, η εγγύηση θεωρείται εκπληρωμένη και δεν δικαιούσαι επιστροφή.</p>
+      </div>
+    </div>
+    <div class="badge" aria-hidden="true">
+      <div class="disc"><span>19</span></div>
+    </div>
+  </header>
+
+  <section id="proofs">
+    <div class="blk proof">
+      <div class="n">19</div>
+      <p><b>Δεν έβγαλα ποτέ κάτω από 19 στο σχολείο, λόγω αυτής της μεθόδου.</b> Δεν σου πουλάω θεωρία από βιβλίο. Σου δείχνω πώς αντιμετώπιζα το σχολείο, από τη μέθοδο διαβάσματος μέχρι τη συμπεριφορά μέσα στην τάξη.</p>
+    </div>
+    <div class="awards">
+      <h3>Βαθμοί και διακρίσεις</h3>
+      <div class="aw"><div class="cls">Α΄ Γυμνασίου<small>2019 – 2020</small></div><div class="gr">19 6/14<small>γενικός βαθμός</small></div><div class="ty">Αριστείο Προόδου</div></div>
+      <div class="aw"><div class="cls">Β΄ Γυμνασίου<small>2020 – 2021</small></div><div class="gr">19 13/14<small>γενικός βαθμός</small></div><div class="ty">Αριστείο Προόδου και Βραβείο Προόδου: πρώτος μεταξύ των συμμαθητών μου</div></div>
+      <div class="aw"><div class="cls">Γ΄ Γυμνασίου<small>2021 – 2022</small></div><div class="gr">19<small>Άριστα</small></div><div class="ty">Αριστείο Προόδου</div></div>
+      <div class="aw"><div class="cls">Α΄ Λυκείου<small>2022 – 2023</small></div><div class="gr">19,1<small>Άριστα</small></div><div class="ty">Αριστείο Προόδου</div></div>
+      <div class="aw"><div class="cls">Β΄ Λυκείου<small>2023 – 2024</small></div><div class="gr">19,2<small>γενικός βαθμός</small></div><div class="ty">Αριστείο Προόδου</div></div>
+      <div class="aw"><div class="cls">Γ΄ Λυκείου<small>2024 – 2025</small></div><div class="gr">19,1<small>μέσος όρος</small></div><div class="ty"><b style="color:var(--blue);font-weight:900">Πανελλήνιες:</b> Πέρασα στο Τμήμα Στατιστικής του <b style="color:var(--blue);font-weight:900">Οικονομικού Πανεπιστημίου Αθηνών</b></div></div>
+      <p style="margin:4px 0 0;color:#fff;font-size:14px;font-weight:600;line-height:1.5">* Όλοι οι βαθμοί και τα αριστεία υπάρχουν μέσα στο course και μπορώ να σου τα δείξω μέσα στην κλήση.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>9 προβλήματα. 9 λύσεις.</h2>
+    <div class="grid">
+      <div class="blk mod" style="background:var(--yellow)"><b>Διάγνωση</b><p>Γιατί το διάβασμά μου δεν αποτυπώνεται στον βαθμό; Πού ακριβώς χάνω βαθμούς, τόσο στα διαγωνίσματα όσο και στον προφορικό έλεγχο στην τάξη; Σου κάνω συγκεκριμένες ερωτήσεις ώστε να διαγνώσουμε το πρόβλημα και να βρούμε μια εξατομικευμένη λύση.</p></div>
+      <div class="blk mod" style="background:var(--pink)"><b>Βαθμολόγηση</b><p>Ποιο είναι το σκεπτικό των καθηγητών όταν βαθμολογούν; Τι κοιτάνε και τι ζητάνε από εσένα, τόσο στο γραπτό όσο και στην παρουσία σου στην τάξη.</p></div>
+      <div class="blk mod" style="background:var(--paper)"><b>Σημειώσεις</b><p>Πώς να κρατάς σημειώσεις στην τάξη ώστε να μην χάνεις τίποτα από αυτά που λέει ο καθηγητής και πώς να τις οργανώνεις στο σπίτι.</p></div>
+      <div class="blk mod" style="background:var(--mint)"><b>Μνήμη</b><p>Ξεχνάς αυτό που διαβάζεις κατευθείαν; Τα ξεχνάς όλα πριν το διαγώνισμα; Σου έχω έτοιμες ασκήσεις για ενδυνάμωση της μνήμης σου.</p></div>
+      <div class="blk mod" style="background:var(--yellow)"><b>Εξάσκηση</b><p>Ξέρω την θεωρία αλλά κολλάω στις ασκήσεις. Δίνουμε έμφαση στο λύσιμο των ασκήσεων καθώς και στην μέθοδο που μπορείς να εφαρμόσεις για να λύσεις τις ασκήσεις κάθε μαθήματος.</p></div>
+      <div class="blk mod" style="background:var(--pink)"><b>Εξέταση</b><p>Γράφεις χειρότερα από ό,τι έχεις διαβάσει στο διαγώνισμα; Σου μαθαίνω πώς να διαχειριστείς τον χρόνο και το άγχος σου την ώρα του διαγωνίσματος για να μεγιστοποιήσεις τον βαθμό σου.</p></div>
+      <div class="blk mod" style="background:var(--paper)"><b>Πρόγραμμα</b><p>Σε βοηθάω να φτιάξουμε ένα πρόγραμμα ειδικά για σένα που θα τηρείς χωρίς να κουράζεσαι.</p></div>
+      <div class="blk mod" style="background:var(--mint)"><b>Συμπεριφορά</b><p>Πώς να συμπεριφέρεσαι στην τάξη και πώς να αντιμετωπίζεις τους καθηγητές σου.</p></div>
+      <div class="blk mod" style="background:var(--pink)"><b>Κίνητρο</b><p>Βρίσκουμε ποιο είναι το κίνητρό σου. Χωρίς ένα καλό «γιατί», δεν έχει σημασία πόσο διαβάζεις.</p></div>
+    </div>
+  </section>
+
+  <section id="cheats">
+    <h2>Μπόνους: cheat sheets για κάθε μάθημα</h2>
+    <div class="blk" style="background:var(--paper)">
+      <p style="font-size:20px;font-weight:800;line-height:1.35">80+ φύλλα επανάληψης, ένα για κάθε μάθημα και κάθε τάξη, από την Α΄ Γυμνασίου μέχρι την Γ΄ Λυκείου. <span style="color:var(--blue)">Με κάθε αγορά τα παίρνεις όλα.</span></p>
+      <p style="font-size:16px;margin-top:10px">Κάθε φύλλο είναι ένα καθαρό PDF με τους ορισμούς, τους τύπους και τα βασικά tips του μαθήματος, για να κάνεις γρήγορη επανάληψη πριν από το διαγώνισμα. Τα έχεις ταξινομημένα ανά τάξη, και όταν περάσεις στην επόμενη τάξη θα βρεις ήδη εκεί τα επόμενα.</p>
+      <div class="row" style="margin-top:14px;gap:10px">
+        <span class="pill" style="transform:none;background:var(--mint)">Μαθηματικά</span>
+        <span class="pill" style="transform:none;background:var(--pink)">Φυσική &amp; Χημεία</span>
+        <span class="pill" style="transform:none;background:var(--yellow)">Νεοελληνική Γλώσσα &amp; Λογοτεχνία</span>
+        <span class="pill" style="transform:none;background:var(--lilac)">Αρχαία &amp; Λατινικά</span>
+        <span class="pill" style="transform:none;background:var(--mint)">Ιστορία &amp; Βιολογία</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="times">
+    <h2>Διάλεξε το πακέτο σου <span style="display:block;margin-top:6px;font-size:14px;font-weight:700;color:#fff">(* οι τιμές που αναγράφονται είναι για τους πρώτους 100)</span><span style="display:block;margin-top:4px;font-size:14px;font-weight:700;color:#fff">(** η μυστική συνταγή δίνεται με την αγορά και όχι στην πρώτη δωρεάν κλήση)</span></h2>
+    <div class="grid">
+      <div class="blk price" style="background:var(--paper)"><b class="t">Κλήση 30 λεπτών</b><div class="v" style="display:flex;flex-wrap:wrap;align-items:baseline;column-gap:8px"><s style="font-size:22px;opacity:.6">20 €</s><span>10 €*</span></div><span class="d" style="display:block;color:#D8001F;font-weight:900">+ 15 λεπτά δωρεάν</span><span class="d" style="display:block;color:var(--blue);font-weight:900">+ μυστική συνταγή</span><span class="d" style="display:block;color:var(--blue);font-weight:900">+ cheat sheets όλων των τάξεων</span><span class="d" style="display:block;color:#111">Διάγνωση του προβλήματος</span><p style="font-size:15px;margin-top:6px">Βρίσκουμε μία συγκεκριμένη αδυναμία σου και φεύγεις με το πλάνο για την αντιμετώπισή της.</p><a class="btn" href="https://buy.stripe.com/9B65kv38Z2OkcvabdR8Zq01" rel="noopener" style="margin-top:14px;font-size:16px;padding:12px 20px;text-align:center">Αγόρασε κλήση</a></div>
+      <div class="blk price" style="background:var(--paper)"><b class="t">Εκτενής κλήση</b><div class="v" style="display:flex;flex-wrap:wrap;align-items:baseline;column-gap:8px"><s style="font-size:22px;opacity:.6">30 €</s><span style="text-decoration:line-through">15 €*</span></div><span class="d" style="display:block;color:#D8001F;font-weight:900">η πρώτη δωρεάν</span><span class="d" style="display:block;color:var(--blue);font-weight:900">+ μυστική συνταγή</span><span class="d" style="display:block;color:var(--blue);font-weight:900">+ cheat sheets όλων των τάξεων</span><span class="d" style="display:block;color:#111">Διάγνωση + πλάνο</span><p style="font-size:15px;margin-top:6px">Αναλύουμε όλες σου τις δυσκολίες και φτιάχνουμε εξατομικευμένο πλάνο για να τις αντιμετωπίσεις με επιτυχία.</p><a class="btn" href="https://buy.stripe.com/7sYcMXeRH9cIeDieq38Zq02" rel="noopener" style="margin-top:14px;font-size:16px;padding:12px 20px;text-align:center">Αγόρασε κλήση</a></div>
+      <div class="blk price" style="background:var(--yellow)"><b class="t">Πρόγραμμα καθοδήγησης</b><div class="v" style="display:flex;flex-wrap:wrap;align-items:baseline;column-gap:8px"><s style="font-size:22px;opacity:.6">75 €</s><span>38 €*</span><small>/ μήνα</small></div><span class="d" style="display:block;font-weight:900">+ μυστική συνταγή</span><span class="d" style="display:block;color:var(--blue);font-weight:900">+ cheat sheets όλων των τάξεων</span><span class="d" style="display:block">Εβδομαδιαίες κλήσεις</span><p style="font-size:15px;margin-top:6px">4 κλήσεις των 30 λεπτών τον μήνα και όποτε έχεις απορία, μου στέλνεις SMS και σου απαντάω.</p><a class="btn" href="https://buy.stripe.com/bJe6oz6lbex2dzegyb8Zq03" rel="noopener" style="margin-top:14px;font-size:16px;padding:12px 20px;text-align:center">Ξεκίνα το πρόγραμμα</a></div>
+      <div class="blk price soon"><b class="t">Η μυστική συνταγή</b><div class="v" style="display:flex;flex-wrap:wrap;align-items:baseline;column-gap:8px"><s style="font-size:22px;opacity:.6">10 €</s><span>5 €*</span></div><span class="d" style="display:block;color:var(--blue);font-weight:900">+ cheat sheets όλων των τάξεων</span><p style="font-size:15px;margin-top:6px">Οι 9 ενότητες βήμα βήμα σε μορφή PDF για να τις έχεις πάντα μαζί σου. Μελέτησε κάθε βήμα και δες τους βαθμούς σου να εκτοξεύονται.</p><a class="btn" href="https://buy.stripe.com/cNieV5fVLdsYgLq3Lp8Zq00" rel="noopener" style="margin-top:14px;font-size:16px;padding:12px 20px;text-align:center">Πάρε τη συνταγή</a></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Καλύτεροι βαθμοί σε 3 βήματα</h2>
+    <ol class="steps">
+      <li class="blk" style="background:var(--mint)"><b>1. Διαλέγεις πακέτο και πληρώνεις</b>Επιλέγεις το πακέτο που ταιριάζει σε σένα και πληρώνεις με κάρτα, με ασφαλή πληρωμή μέσω Stripe. Στη φόρμα γράφεις το email του Google λογαριασμού σου, γιατί εκεί μοιράζεται ο φάκελος.</li>
+      <li class="blk" style="background:var(--pink)"><b>2. Παίρνεις πρόσβαση</b>Μετά την πληρωμή σου έρχεται email με τον φάκελο που έχει τη μυστική συνταγή και τα cheat sheets όλων των τάξεων.</li>
+      <li class="blk" style="background:var(--yellow)"><b>3. Έχεις πλάνο</b>Αν το πακέτο σου έχει κλήση, μου στέλνεις SMS ή email με την τάξη και τον βαθμό σου και κλείνουμε κλήση άμεσα. Μου λες ποιο πρόβλημα αντιμετωπίζεις και φτιάχνουμε μαζί το πλάνο σου.</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>Ερωτήσεις</h2>
+    <details><summary>Εγγυάσαι ότι θα βγάλω 19;</summary><p>Εγγυώμαι ότι θα βγάλεις τουλάχιστον +2 στον μέσο όρο του χρόνου (μέχρι το 19) αν πάρεις την μυστική συνταγή. Το 19 είναι η απόδειξή μου ότι η μέθοδος δουλεύει, αλλά για να το βγάλεις πρέπει να την εφαρμόσεις κατά γράμμα.</p></details>
+    <details><summary>Γιατί να πληρώσω αφού υπάρχει φροντιστήριο;</summary><p>Όλα τα παιδιά πάνε φροντιστήριο αλλά ελάχιστοι βγάζουν 19+. Το φροντιστήριο και τα ιδιαίτερα σου διδάσκουν την ύλη και σου λύνουν τις ασκήσεις, δεν σου μαθαίνουν πώς να διαβάζεις και πώς να παίρνεις καλούς βαθμούς. Εγώ σου μαθαίνω ακριβώς αυτό. Πώς να αξιοποιείς το διάβασμά σου στο μέγιστο.</p></details>
+    <details><summary>Με ποιον θα μιλάει το παιδί μου;</summary><p>Με εμένα, τον Αλέξανδρο, προσωπικά, σε κάθε κλήση.</p></details>
+    <details><summary>Γιατί εσένα;</summary><p>Δεν έβγαλα ποτέ κάτω από 19 στο σχολείο, λόγω αυτής της μεθόδου. Δεν σου πουλάω θεωρία από βιβλίο. Σου δείχνω πώς αντιμετώπιζα το σχολείο, από τη μέθοδο διαβάσματος μέχρι τη συμπεριφορά μέσα στην τάξη.</p></details>
+    <details><summary>Γιατί να βγάλω 19;</summary><p>Ο βαθμός στο σχολείο είναι σημαντικός επειδή αντικατοπτρίζει μερικά κύρια χαρακτηριστικά ενός επιτυχημένου ανθρώπου και κατά πόσο τα κατέχεις. Η εργατικότητα, η συνέπεια και η ικανότητα να λύνεις προβλήματα είναι όλα στοιχεία που απαιτούνται στην σημερινή κοινωνία για να πετύχεις και ο βαθμός δείχνει ακριβώς αυτά. Σημασία λοιπόν δεν έχει να απομνημονεύσεις πληροφορίες που δεν θα ξαναχρησιμοποιήσεις στην ζωή σου αλλά να μάθεις να λειτουργείς με πρόγραμμα, μεθόδους και αποτελεσματικότητα.</p></details>
+  </section>
+
+  <section>
+    <div class="blk contact">
+      <h2>Στείλε μου μήνυμα!</h2>
+      <p>Σε SMS ή στο email, με την τάξη και τον βαθμό σου. Γνωριζόμαστε και μου λες ποιο πρόβλημα αντιμετωπίζεις.</p>
+      <div class="row">
+        <a class="btn alt" href="sms:+306974853996">SMS</a>
+        <a class="btn alt" href="mailto:pws.na.vgaleis.19@gmail.com">Email</a>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:10px">
+          <span class="num">697 485 3996</span>
+          <button class="btn alt" id="copy" type="button" aria-label="Αντιγραφή αριθμού" title="Αντιγραφή αριθμού" style="padding:12px 14px;line-height:0"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button>
+          <span class="toast" id="toast" role="status"></span>
+          <span class="mail" style="margin:0">pws.na.vgaleis.19@gmail.com</span>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="wrap"><footer style="text-align:center;line-height:2"><a href="https://alextamp.github.io/19/oroi.html" style="color:#fff">Όροι χρήσης και επιστροφών</a> · <a href="https://alextamp.github.io/19/aporrito.html" style="color:#fff">Πολιτική απορρήτου</a><br>© Alexandros Tampakis</footer></div>
+<script>
+(function(){
+  var b=document.getElementById('copy'),t=document.getElementById('toast');
+  function say(m){t.textContent=m;t.classList.add('on');setTimeout(function(){t.classList.remove('on')},1800)}
+  function fallback(){
+    var r=document.createRange();r.selectNodeContents(document.querySelector('.num'));
+    var s=window.getSelection();s.removeAllRanges();s.addRange(r);say('Επιλέχθηκε, πάτα αντιγραφή');
+  }
+  var g=document.getElementById('guar'),gt=document.getElementById('guar-terms');
+  g.addEventListener('click',function(){
+    var open=gt.hidden;gt.hidden=!open;g.setAttribute('aria-expanded',open?'true':'false');
+  });
+  b.addEventListener('click',function(){
+    try{navigator.clipboard.writeText('6974853996').then(function(){say('Αντιγράφηκε')},fallback)}catch(e){fallback()}
+  });
+})();
+</script>
+</body>
+</html>
