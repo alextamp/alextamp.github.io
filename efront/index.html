@@ -1,0 +1,1796 @@
+<!doctype html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>efront για φροντιστήρια</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,700;0,800;1,400&family=Alegreya+Sans:wght@400;500;700;800&display=swap">
+<style>
+/* Layout: η σελίδα είναι μια σελίδα τετραδίου (γραμμές 32px, κόκκινο περιθώριο αριστερά). Η τόλμη μένει σε ένα σημείο:
+   το ζωντανό demo με τα δύο κινητά. Όλα τα υπόλοιπα ήσυχα. Χρώματα = tokens της ίδιας της εφαρμογής (src/theme/notebook.ts). */
+:root{
+  --paper:#FDFCF7; --sheet:#FFFFFF; --rule:#E9EFF8; --margin:#EBB4B4;
+  --ink:#1D3E8A; --red:#A3341F; --ok:#2F6B3A;
+  --text:#1F2433; --muted:#5A6070; --faint:#8A8F9C;
+  --border:#E3DDCB; --divider:#F0ECE0; --shade:#F3EFE0;
+  --hl:#FFF08A; --sticky:#FFF6B8; --on-hl:#1F2433;
+  --ink-tint:#E8EEF9; --red-tint:#FBEDEA; --ok-tint:#DDEFE0;
+  --device:#1B1E27; --device-edge:#3A3F52;
+  --shadow:0 18px 40px -18px rgba(29,62,138,.35);
+  /* Οθόνες κινητού: η εφαρμογή είναι πάντα φωτεινή, άρα αυτά δεν αλλάζουν στο σκοτεινό θέμα. */
+  --a-paper:#FDFCF7; --a-sheet:#FFFFFF; --a-rule:#E9EFF8; --a-margin:#EBB4B4; --a-ink:#1D3E8A; --a-red:#A3341F;
+  --a-ok:#2F6B3A; --a-text:#1F2433; --a-muted:#5A6070; --a-faint:#8A8F9C; --a-border:#E3DDCB; --a-divider:#F0ECE0;
+  --a-sticky:#FFF6B8; --a-ink-tint:#E8EEF9; --a-red-tint:#FBEDEA; --a-ok-tint:#DDEFE0; --a-shade:#F3EFE0;
+  --display:'Alegreya', Georgia, 'Times New Roman', serif;
+  --body:'Alegreya Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --margin-x:56px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#171A24; --sheet:#1F2331; --rule:#21273A; --margin:#7A4545;
+    --ink:#9DB4FF; --red:#FF9C88; --ok:#6FD08A;
+    --text:#F1F0EA; --muted:#B4B8C6; --faint:#7C8194;
+    --border:#3A3F52; --divider:#2C3142; --shade:#222637;
+    --hl:#F2DF5C; --sticky:#EADD8E; --on-hl:#1F2433;
+    --ink-tint:#233063; --red-tint:#4A2620; --ok-tint:#1B3A25;
+    --device:#0B0D13; --device-edge:#4A4F63;
+    --shadow:0 18px 40px -18px rgba(0,0,0,.7);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#171A24; --sheet:#1F2331; --rule:#21273A; --margin:#7A4545;
+  --ink:#9DB4FF; --red:#FF9C88; --ok:#6FD08A;
+  --text:#F1F0EA; --muted:#B4B8C6; --faint:#7C8194;
+  --border:#3A3F52; --divider:#2C3142; --shade:#222637;
+  --hl:#F2DF5C; --sticky:#EADD8E; --on-hl:#1F2433;
+  --ink-tint:#233063; --red-tint:#4A2620; --ok-tint:#1B3A25;
+  --device:#0B0D13; --device-edge:#4A4F63;
+  --shadow:0 18px 40px -18px rgba(0,0,0,.7);
+  color-scheme:dark;
+}
+
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{
+  background-color:var(--paper);
+  background-image:repeating-linear-gradient(to bottom, transparent 0, transparent 31px, var(--rule) 31px, var(--rule) 32px);
+  color:var(--text); font-family:var(--body); font-size:18px; line-height:1.5;
+  -webkit-font-smoothing:antialiased; overflow-x:hidden;
+}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:60;background:var(--paper)}
+/* Κόκκινο περιθώριο τετραδίου */
+body::after{content:"";position:fixed;top:0;bottom:0;left:var(--margin-x);width:2px;background:var(--margin);opacity:.85;pointer-events:none;z-index:0}
+@media (max-width:760px){ :root{--margin-x:10px} body{font-size:17px} }
+
+.wrap{position:relative;z-index:1;max-width:1180px;margin:0 auto;
+  padding-left:max(calc(var(--margin-x) + 40px), env(safe-area-inset-left,0px));
+  padding-right:max(32px, env(safe-area-inset-right,0px))}
+@media (max-width:760px){ .wrap{padding-left:max(26px, env(safe-area-inset-left,0px));padding-right:max(16px, env(safe-area-inset-right,0px))} }
+
+h1,h2,h3{font-family:var(--display);font-weight:700;text-wrap:balance;margin:0;color:var(--text)}
+h1{font-size:clamp(2.6rem,5.4vw,4.4rem);line-height:1.02;letter-spacing:-.01em}
+h2{font-size:clamp(2rem,3.6vw,2.9rem);line-height:1.08}
+h3{font-family:var(--body);font-size:1.15rem;font-weight:800;line-height:1.3}
+p{margin:0;max-width:62ch}
+.lede{font-size:1.2rem;color:var(--muted);max-width:56ch}
+.eyebrow{font-family:var(--body);font-weight:800;font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink)}
+.hl{background:linear-gradient(transparent 52%, var(--hl) 52%, var(--hl) 92%, transparent 92%);color:inherit;padding:0 .08em}
+.num{font-variant-numeric:tabular-nums}
+a{color:var(--ink)}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px;border-radius:6px}
+button{font:inherit;color:inherit;cursor:pointer}
+
+/* ---------- Κεφαλίδα ---------- */
+.topbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;background:color-mix(in srgb, var(--paper) 92%, transparent);
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--border)}
+.topbar .wrap{display:flex;align-items:center;gap:20px;min-height:64px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--text);font-family:var(--display);font-weight:800;font-size:1.5rem}
+.brand img{width:34px;height:34px}
+.nav{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
+.nav a{text-decoration:none;color:var(--muted);font-weight:700;font-size:.95rem;padding:8px 12px;border-radius:999px}
+.nav a:hover,.nav a.on{color:var(--ink);background:var(--ink-tint)}
+@media (max-width:900px){ .nav a:not(.keep){display:none} }
+
+section{padding-block:72px}
+.sec-head{display:grid;gap:14px;margin-bottom:36px}
+
+/* ---------- Hero ---------- */
+.hero{padding-block:56px 40px}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:48px;align-items:center}
+@media (max-width:900px){ .hero-grid{grid-template-columns:1fr} .hero-phone{justify-self:center} }
+.hero-copy{display:grid;gap:22px;min-width:0}
+.for-school{display:inline-flex;align-items:center;gap:10px;font-weight:700;color:var(--muted);font-size:.98rem}
+.for-school .dot{width:8px;height:8px;border-radius:50%;background:var(--ok)}
+.hero-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border-top:1px solid var(--border);border-bottom:1px solid var(--border);margin-top:6px}
+.hero-stats > div{padding:16px 16px 14px 0;display:grid;gap:2px}
+.hero-stats > div + div{padding-left:18px;border-left:1px solid var(--border)}
+.big{font-family:var(--display);font-weight:800;font-size:clamp(2rem,3.4vw,2.9rem);line-height:1;color:var(--ink)}
+.big small{font-size:.5em;font-weight:700;margin-left:4px}
+.stat-label{font-size:.92rem;color:var(--muted);line-height:1.3}
+@media (max-width:560px){ .hero-stats{grid-template-columns:1fr} .hero-stats > div + div{padding-left:0;border-left:0;border-top:1px solid var(--border)} }
+.cta-row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.btn{display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:12px 20px;font-weight:800;text-decoration:none;border:2px solid var(--ink);min-height:48px}
+.btn.primary{background:var(--ink);color:var(--paper)}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn:hover{transform:translateY(-1px)}
+.store-note{font-size:.92rem;color:var(--muted);display:flex;align-items:center;gap:8px}
+
+/* ---------- Κινητό ---------- */
+.phone{width:300px;max-width:100%;aspect-ratio:300/620;border-radius:46px;background:var(--device);padding:11px;
+  box-shadow:0 0 0 2px var(--device-edge), var(--shadow);position:relative;flex:none}
+.screen{position:relative;width:100%;height:100%;border-radius:36px;overflow:hidden;background-color:var(--a-paper);
+  background-image:repeating-linear-gradient(to bottom, transparent 0, transparent 25px, var(--a-rule) 25px, var(--a-rule) 26px);
+  color:var(--a-text);font-family:var(--body);font-size:14px;line-height:1.35;display:flex;flex-direction:column;isolation:isolate}
+.screen::before{content:"";position:absolute;top:0;bottom:0;left:30px;width:1.5px;background:var(--a-margin);z-index:0}
+.island{position:absolute;top:9px;left:50%;transform:translateX(-50%);width:92px;height:26px;border-radius:20px;background:#000;z-index:6}
+.sbar{position:relative;z-index:2;display:flex;justify-content:space-between;align-items:center;padding:12px 24px 0 28px;height:42px;font-weight:700;font-size:13px;color:var(--a-text)}
+.sbar .r{display:flex;gap:5px;align-items:center}
+.sbar .bat{width:22px;height:11px;border:1.5px solid var(--a-text);border-radius:3px;position:relative}
+.sbar .bat::after{content:"";position:absolute;inset:1.5px;right:5px;background:var(--a-text);border-radius:1px}
+.app{position:relative;z-index:1;flex:1;overflow:hidden;padding:6px 14px 10px 40px;display:flex;flex-direction:column;gap:10px}
+.app.scroll{overflow-y:auto;scrollbar-width:none}
+.app.scroll::-webkit-scrollbar{display:none}
+.a-title{font-family:var(--display);font-weight:800;font-size:23px;line-height:1.1;color:var(--a-text)}
+.a-sub{color:var(--a-muted);font-size:13px}
+.a-back{display:flex;align-items:center;gap:6px;margin-left:-8px}
+.a-back svg{color:var(--a-ink)}
+.a-back .a-title{font-size:19px}
+.a-sec{font-weight:800;font-size:13.5px;color:var(--a-text);display:flex;justify-content:space-between;align-items:baseline}
+.a-sec a{font-weight:700;color:var(--a-ink);font-size:12px;text-decoration:none}
+.a-card{background:var(--a-sheet);border:1px solid var(--a-border);border-radius:8px}
+.a-row{display:flex;align-items:center;gap:8px;padding:9px 10px;min-height:40px}
+.a-row + .a-row{border-top:1px solid var(--a-divider)}
+.a-row .grow{flex:1;min-width:0}
+.a-row .t{font-weight:700;font-size:13.5px;line-height:1.25}
+.a-row .s{font-size:12px;color:var(--a-muted)}
+.badge{display:inline-flex;align-items:center;gap:4px;font-weight:800;font-size:11px;padding:2px 8px;border-radius:999px;white-space:nowrap;line-height:1.5}
+.badge.info{background:var(--a-ink-tint);color:var(--a-ink)}
+.badge.urgent{background:var(--a-red-tint);color:var(--a-red)}
+.badge.ok{background:var(--a-ok-tint);color:var(--a-ok)}
+.badge.neutral{background:var(--a-shade);color:var(--a-muted)}
+.gc{width:30px;height:30px;border-radius:50%;border:2px solid var(--a-ink);color:var(--a-ink);display:grid;place-items:center;font-weight:800;font-size:12.5px;flex:none;font-variant-numeric:tabular-nums}
+.gc.low{border-color:var(--a-red);color:var(--a-red)}
+.sticky-note{background:var(--a-sticky);color:#1F2433;padding:10px 12px;border-radius:2px;transform:rotate(-1.5deg);box-shadow:2px 3px 5px rgba(0,0,0,.16);font-size:13px}
+.sticky-note b{display:block;font-size:12px;margin-bottom:2px}
+.tabbar{position:relative;z-index:2;display:flex;justify-content:space-around;border-top:1px solid var(--a-border);background:var(--a-paper);padding:7px 6px 20px}
+.tabbar span{display:grid;justify-items:center;gap:2px;font-size:10px;font-weight:700;color:var(--a-muted)}
+.tabbar span.on{color:var(--a-ink)}
+.a-foot{position:relative;z-index:2;border-top:1px solid var(--a-border);background:var(--a-paper);padding:10px 14px 22px;display:grid;gap:8px}
+.a-btn{border:0;border-radius:10px;background:var(--a-ink);color:#fff;font-weight:800;font-size:14px;min-height:42px;padding:0 14px;width:100%}
+.a-btn.sec{background:transparent;color:var(--a-ink);border:1.5px solid var(--a-ink)}
+.a-btn[disabled]{background:var(--a-shade);color:var(--a-muted);cursor:default;border-color:transparent}
+.a-btn.sm{min-height:32px;font-size:12px;width:auto;padding:0 12px;border-radius:999px}
+.seg{display:flex;border:1.5px solid var(--a-ink);border-radius:8px;overflow:hidden;flex:none}
+.seg button{border:0;background:var(--a-sheet);width:30px;height:30px;font-weight:800;font-size:12.5px;color:var(--a-ink)}
+.seg button + button{border-left:1.5px solid var(--a-ink)}
+.seg button.on.P{background:var(--a-ink);color:#fff}
+.seg button.on.A{background:var(--a-red);color:#fff}
+.seg button.on.K{background:#B7791F;color:#fff}
+.counts{display:flex;gap:6px;flex-wrap:wrap}
+.chk{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--a-text)}
+.chk input{accent-color:var(--a-ink);width:16px;height:16px}
+.g-in{width:46px;height:30px;border:1.5px solid var(--a-border);border-radius:6px;text-align:center;font:inherit;font-weight:800;color:var(--a-ink);background:var(--a-sheet)}
+.g-in:focus{outline:2px solid var(--a-ink);border-color:var(--a-ink)}
+.pills{display:flex;gap:6px;flex-wrap:wrap}
+.pills button{border:1.5px solid var(--a-border);background:var(--a-sheet);border-radius:999px;padding:4px 11px;font-size:12px;font-weight:700;color:var(--a-muted)}
+.pills button.on{border-color:var(--a-ink);background:var(--a-ink-tint);color:var(--a-ink)}
+textarea.a-ta{width:100%;min-height:96px;border:1.5px solid var(--a-border);border-radius:8px;padding:8px 10px;font:inherit;font-size:13px;background:var(--a-sheet);color:var(--a-text);resize:none}
+.strike .t{text-decoration:line-through;color:var(--a-faint)}
+.opts{display:flex;gap:6px;padding:0 10px 10px;flex-wrap:wrap}
+.big-a{font-family:var(--display);font-weight:800;font-size:40px;line-height:1;color:var(--a-ink)}
+.flash{animation:flash 1.6s ease-out}
+@keyframes flash{0%{background:var(--hl)}100%{background:transparent}}
+
+/* Ειδοποίηση τύπου iOS */
+.notif{position:absolute;left:8px;right:8px;top:46px;z-index:5;background:rgba(250,250,252,.96);color:#1F2433;border-radius:18px;
+  padding:10px 12px;display:grid;grid-template-columns:30px 1fr;gap:4px 10px;box-shadow:0 10px 30px -8px rgba(0,0,0,.35);
+  transform:translateY(-140%);transition:transform .45s cubic-bezier(.2,.9,.25,1.15);font-size:12.5px;line-height:1.3}
+.notif.show{transform:translateY(0)}
+.notif img{width:30px;height:30px;border-radius:7px;grid-row:span 2}
+.notif .h{display:flex;justify-content:space-between;font-size:11px;color:#6B6F7A;font-weight:700;text-transform:uppercase;letter-spacing:.03em}
+.notif .b b{display:block;font-size:13px}
+
+/* ---------- Demo ---------- */
+.demo{background:var(--sheet);border:1px solid var(--border);border-radius:14px;padding:28px;display:grid;gap:24px;position:relative}
+.scn-tabs{display:flex;gap:8px;flex-wrap:wrap}
+.scn-tabs button{border:1.5px solid var(--border);background:var(--paper);border-radius:999px;padding:9px 16px;font-weight:800;font-size:.98rem;color:var(--muted);display:inline-flex;gap:8px;align-items:center;min-height:44px}
+.scn-tabs button.on{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.stage{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:28px;align-items:start}
+.stage-mid{display:grid;gap:18px;align-self:center;min-width:0}
+.who{display:flex;align-items:center;gap:8px;font-weight:800;color:var(--muted);font-size:.95rem;margin-bottom:10px;justify-content:center}
+.who .chip{background:var(--ink-tint);color:var(--ink);border-radius:999px;padding:3px 12px}
+.flow-arrow{display:flex;align-items:center;gap:10px;color:var(--ink);font-weight:800}
+.flow-arrow::before,.flow-arrow::after{content:"";flex:1;height:2px;background:repeating-linear-gradient(90deg,var(--ink) 0 6px,transparent 6px 11px)}
+.step-list{display:grid;gap:10px;margin:0;padding:0;list-style:none;counter-reset:s}
+.step-list li{counter-increment:s;display:grid;grid-template-columns:28px 1fr;gap:10px;align-items:start;color:var(--text);font-size:1rem;line-height:1.4}
+.step-list li::before{content:counter(s);width:26px;height:26px;border-radius:50%;border:2px solid var(--ink);color:var(--ink);display:grid;place-items:center;font-weight:800;font-size:.85rem}
+.step-list li.done::before{content:"✓";background:var(--ink);color:var(--paper)}
+.compare{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--border);border-radius:10px;overflow:hidden}
+.compare > div{padding:12px 14px;display:grid;gap:4px}
+.compare > div + div{border-left:1px solid var(--border);background:var(--ink-tint)}
+.compare .k{font-size:.78rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.compare .v{font-family:var(--display);font-weight:800;font-size:1.5rem;line-height:1.1}
+.compare > div + div .v{color:var(--ink)}
+.compare .d{font-size:.9rem;color:var(--muted);line-height:1.35}
+.reset{justify-self:start;background:none;border:0;color:var(--muted);font-weight:700;text-decoration:underline;padding:4px 0}
+.fict{font-size:.85rem;color:var(--faint)}
+@media (max-width:1080px){
+  .stage{grid-template-columns:1fr 1fr}
+  .stage-mid{grid-column:1/-1;grid-row:1}
+  .flow-arrow{display:none}
+  .stage .phone-col{justify-self:center}
+}
+@media (max-width:700px){ .stage{grid-template-columns:1fr} .demo{padding:18px 14px} }
+.phone-col{display:grid;justify-items:center;min-width:0}
+
+/* ---------- Ρόλοι ---------- */
+.role-tabs{display:flex;gap:0;border-bottom:2px solid var(--border);margin-bottom:28px;overflow-x:auto}
+.role-tabs button{border:0;background:none;padding:12px 18px;font-weight:800;font-size:1.05rem;color:var(--muted);border-bottom:3px solid transparent;margin-bottom:-2px;white-space:nowrap;display:inline-flex;gap:8px;align-items:center}
+.role-tabs button.on{color:var(--ink);border-bottom-color:var(--ink)}
+.role-intro{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:end;margin-bottom:22px}
+.role-intro p{color:var(--muted);font-size:1.08rem}
+.role-count{font-family:var(--display);font-weight:800;color:var(--ink);font-size:1.1rem;white-space:nowrap}
+.feat-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border-top:1px solid var(--border)}
+.feat{padding:18px 18px 20px 0;display:grid;grid-template-columns:36px 1fr;gap:4px 12px;border-bottom:1px solid var(--border);align-content:start}
+.feat svg{grid-row:span 2;color:var(--ink);margin-top:2px}
+.feat h3{font-size:1.04rem}
+.feat p{font-size:.97rem;color:var(--muted);line-height:1.4;grid-column:2}
+@media (max-width:980px){ .feat-grid{grid-template-columns:repeat(2,minmax(0,1fr))} }
+@media (max-width:620px){ .feat-grid{grid-template-columns:1fr} .role-intro{grid-template-columns:1fr} }
+
+/* ---------- Υπολογισμός ---------- */
+.calc{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:28px;align-items:start}
+@media (max-width:980px){ .calc{grid-template-columns:1fr} }
+.panel{background:var(--sheet);border:1px solid var(--border);border-radius:14px;padding:22px}
+.inputs{display:grid;gap:20px;position:sticky;top:84px}
+@media (max-width:980px){ .inputs{position:static} }
+.field{display:grid;gap:6px}
+.field-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.field label{font-weight:800;font-size:1rem}
+.field output{font-family:var(--display);font-weight:800;font-size:1.35rem;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.field .help{font-size:.86rem;color:var(--muted);line-height:1.35}
+input[type=range]{width:100%;accent-color:var(--ink);height:28px}
+.results{display:grid;gap:22px;min-width:0}
+.res-head{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border:1px solid var(--border);border-radius:14px;background:var(--sheet);overflow:hidden}
+.res-head > div{padding:18px 18px 16px;display:grid;gap:4px;align-content:start}
+.res-head > div + div{border-left:1px solid var(--border)}
+.res-head .big{font-size:clamp(1.9rem,3vw,2.6rem)}
+.res-head .key{background:var(--ink-tint)}
+@media (max-width:760px){ .res-head{grid-template-columns:1fr 1fr} .res-head > div:nth-child(3){border-left:0} .res-head > div:nth-child(n+3){border-top:1px solid var(--border)} }
+.chart-card{background:var(--sheet);border:1px solid var(--border);border-radius:14px;padding:20px 20px 16px;display:grid;gap:12px;min-width:0}
+.chart-card header{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.chart-card h3{font-size:1.1rem}
+.legend{display:flex;gap:16px;font-size:.88rem;color:var(--muted);flex-wrap:wrap}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.chart-wrap{overflow-x:auto}
+svg text{font-family:var(--body)}
+.two{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:22px}
+@media (max-width:1100px){ .two{grid-template-columns:1fr} }
+.task-row{cursor:pointer}
+.task-row:hover .tname{fill:var(--ink)}
+.chart-tip{font-size:.86rem;color:var(--muted)}
+details.assume{background:var(--sheet);border:1px solid var(--border);border-radius:14px;padding:4px 20px}
+details.assume summary{cursor:pointer;font-weight:800;padding:14px 0;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px}
+details.assume summary::-webkit-details-marker{display:none}
+details.assume summary::after{content:"+";font-size:1.4rem;color:var(--ink);font-weight:700}
+details.assume[open] summary::after{content:"–"}
+.tbl-wrap{overflow-x:auto;padding-bottom:16px}
+table.as{width:100%;border-collapse:collapse;font-size:.94rem;min-width:640px}
+table.as th{text-align:left;font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:800;padding:8px 8px;border-bottom:2px solid var(--border)}
+table.as td{padding:8px;border-bottom:1px solid var(--divider);vertical-align:middle}
+table.as td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+table.as input[type=number]{width:64px;border:1.5px solid var(--border);border-radius:6px;padding:4px 6px;font:inherit;font-weight:700;color:var(--ink);background:var(--paper);text-align:right}
+table.as input[type=checkbox]{accent-color:var(--ink);width:18px;height:18px}
+table.as tr.off td{opacity:.45}
+.who-tag{font-size:.75rem;font-weight:800;border-radius:999px;padding:2px 8px;white-space:nowrap}
+.who-tag.S{background:var(--ink-tint);color:var(--ink)}
+.who-tag.T{background:var(--shade);color:var(--muted)}
+.notes{display:grid;gap:8px;font-size:.92rem;color:var(--muted);padding-bottom:16px}
+.extra{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+@media (max-width:820px){ .extra{grid-template-columns:1fr} }
+.extra .panel{display:grid;gap:12px;align-content:start}
+.scenario-num{font-family:var(--display);font-weight:800;font-size:2.2rem;color:var(--ink);line-height:1}
+.inline-in{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:.98rem}
+.inline-in input{width:84px;border:1.5px solid var(--border);border-radius:8px;padding:6px 8px;font:inherit;font-weight:800;color:var(--ink);background:var(--paper);text-align:right}
+ul.plain{margin:0;padding:0;list-style:none;display:grid;gap:10px}
+ul.plain li{display:grid;grid-template-columns:22px 1fr;gap:10px;font-size:.98rem;line-height:1.4}
+ul.plain li svg{color:var(--ok);margin-top:3px}
+
+/* ---------- Web panel ---------- */
+.browser{border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--sheet);box-shadow:var(--shadow)}
+.b-bar{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--border);background:var(--shade)}
+.b-bar i{width:11px;height:11px;border-radius:50%;background:var(--border)}
+.b-url{margin-left:10px;flex:1;max-width:420px;background:var(--sheet);border:1px solid var(--border);border-radius:999px;padding:4px 14px;font-size:.85rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.b-body{display:grid;grid-template-columns:220px minmax(0,1fr);min-height:440px}
+.b-side{border-right:1px solid var(--border);padding:16px 10px;display:grid;gap:2px;align-content:start;background:var(--paper)}
+.b-side .sch{display:flex;gap:8px;align-items:center;font-weight:800;padding:4px 10px 14px;font-size:1rem}
+.b-side button{display:flex;align-items:center;gap:10px;border:0;background:none;text-align:left;padding:9px 10px;border-radius:8px;font-weight:700;color:var(--muted);font-size:.95rem}
+.b-side button.on{background:var(--ink-tint);color:var(--ink)}
+.b-side button .cnt{margin-left:auto;font-size:.75rem;background:var(--red);color:var(--paper);border-radius:999px;padding:0 7px;font-weight:800}
+.b-main{padding:22px 24px;display:grid;gap:16px;align-content:start;min-width:0}
+.b-main h3{font-family:var(--display);font-size:1.6rem;font-weight:800}
+.w-list{border:1px solid var(--border);border-radius:10px;overflow:hidden}
+.w-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 14px;font-size:.97rem}
+.w-row + .w-row{border-top:1px solid var(--divider)}
+.w-row .s{font-size:.86rem;color:var(--muted)}
+.w-row .ic{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;background:var(--ink-tint);color:var(--ink)}
+.w-row .ic.r{background:var(--red-tint);color:var(--red)}
+.w-btn{border:1.5px solid var(--ink);color:var(--ink);background:none;border-radius:999px;padding:5px 12px;font-weight:800;font-size:.85rem;white-space:nowrap}
+.w-btn.done{border-color:var(--ok);color:var(--ok)}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.kpis div{border:1px solid var(--border);border-radius:10px;padding:12px 14px;display:grid;gap:2px}
+.kpis b{font-family:var(--display);font-size:1.6rem;color:var(--ink);font-variant-numeric:tabular-nums}
+.kpis span{font-size:.85rem;color:var(--muted)}
+.week{display:grid;grid-template-columns:52px repeat(5,minmax(0,1fr));border:1px solid var(--border);border-radius:10px;overflow:hidden;font-size:.8rem}
+.week > div{border-right:1px solid var(--divider);border-bottom:1px solid var(--divider);min-height:44px;padding:4px;position:relative}
+.week .hd{font-weight:800;color:var(--muted);text-align:center;min-height:auto;padding:8px 4px;background:var(--shade)}
+.week .tm{color:var(--faint);font-variant-numeric:tabular-nums;padding-top:6px;text-align:right;padding-right:8px}
+.week .ls{background:var(--ink-tint);color:var(--ink);border-radius:6px;padding:3px 6px;font-weight:700;line-height:1.2;height:100%}
+.week .ls.x{background:var(--red-tint);color:var(--red);text-decoration:line-through}
+.week .ls small{display:block;font-weight:500;color:var(--muted)}
+@media (max-width:820px){ .b-body{grid-template-columns:1fr} .b-side{grid-auto-flow:column;grid-auto-columns:max-content;overflow-x:auto;border-right:0;border-bottom:1px solid var(--border)} .b-side .sch{display:none} .kpis{grid-template-columns:1fr 1fr 1fr} }
+@media (max-width:520px){ .kpis{grid-template-columns:1fr} .b-main{padding:16px 14px} .w-row{grid-template-columns:auto minmax(0,1fr)} .w-row > .w-btn,.w-row > .badge{grid-column:2;justify-self:start} }
+
+/* ---------- Εμπιστοσύνη ---------- */
+.trust{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border-top:1px solid var(--border)}
+.trust > div{padding:22px 22px 24px 0;display:grid;gap:8px;border-bottom:1px solid var(--border);align-content:start}
+.trust > div:not(:nth-child(3n+1)){padding-left:22px;border-left:1px solid var(--border)}
+.trust svg{color:var(--ink)}
+.trust p{color:var(--muted);font-size:.98rem;line-height:1.45}
+.trust .big{font-size:2.2rem}
+@media (max-width:900px){ .trust{grid-template-columns:1fr 1fr} .trust > div{padding-left:0!important;border-left:0!important;padding-right:18px} }
+@media (max-width:560px){ .trust{grid-template-columns:1fr} }
+
+/* ---------- Ξεκίνημα ---------- */
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px;counter-reset:st}
+.steps > div{counter-increment:st;display:grid;gap:8px;align-content:start;padding-top:18px;border-top:3px solid var(--ink)}
+.steps > div::before{content:"Βήμα " counter(st);font-weight:800;font-size:.8rem;letter-spacing:.1em;text-transform:uppercase;color:var(--ink)}
+.steps p{color:var(--muted);font-size:.98rem;line-height:1.45}
+@media (max-width:900px){ .steps{grid-template-columns:1fr 1fr} }
+@media (max-width:520px){ .steps{grid-template-columns:1fr} }
+.closing{margin-top:56px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:28px;align-items:center;padding:30px;border-radius:14px;background:var(--ink);color:var(--paper)}
+.closing h2{color:var(--paper);font-size:clamp(1.8rem,3vw,2.5rem)}
+.closing p{color:color-mix(in srgb, var(--paper) 80%, transparent)}
+.closing .big{color:var(--paper)}
+@media (max-width:760px){ .closing{grid-template-columns:1fr} }
+footer{padding-block:28px 48px;color:var(--muted);font-size:.88rem;border-top:1px solid var(--border)}
+footer .wrap{display:grid;gap:8px}
+.kbd-hint{position:fixed;right:max(16px, calc(env(safe-area-inset-right,0px) + 16px));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:40;background:var(--sheet);border:1px solid var(--border);border-radius:999px;padding:6px 12px;font-size:.8rem;color:var(--muted);display:flex;gap:6px;align-items:center}
+.kbd-hint kbd{border:1px solid var(--border);border-bottom-width:2px;border-radius:5px;padding:0 6px;font-family:var(--body);font-weight:800;color:var(--text);background:var(--paper)}
+@media (max-width:900px), (hover:none){ .kbd-hint{display:none} }
+
+
+/* ---------- Ένα απόγευμα ---------- */
+.day-toggle{display:inline-flex;border:2px solid var(--ink);border-radius:999px;overflow:hidden}
+.day-toggle button{border:0;background:transparent;color:var(--ink);font-weight:800;padding:10px 20px;min-height:46px}
+.day-toggle button.on{background:var(--ink);color:var(--paper)}
+.day-top{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;margin-bottom:22px}
+.day-total{display:flex;align-items:baseline;gap:10px}
+.day-total .big{transition:color .3s}
+.day-total.bad .big{color:var(--red)}
+.timeline{display:grid;border-top:1px solid var(--border)}
+.tl{display:grid;grid-template-columns:72px minmax(0,1fr) 84px;gap:18px;align-items:center;padding:14px 0;border-bottom:1px solid var(--border)}
+.tl time{font-family:var(--display);font-weight:800;font-size:1.25rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.tl .what{display:grid;gap:2px}
+.tl .what b{font-size:1.05rem}
+.tl .what span{font-size:.94rem;color:var(--muted)}
+.tl .mins{justify-self:end;font-weight:800;font-variant-numeric:tabular-nums;border-radius:999px;padding:4px 12px;white-space:nowrap;font-size:.95rem}
+.tl .mins.bad{background:var(--red-tint);color:var(--red)}
+.tl .mins.good{background:var(--ok-tint);color:var(--ok)}
+.tl .ico{display:inline-flex;vertical-align:-3px;margin-right:6px;color:var(--ink)}
+@media (max-width:560px){ .tl{grid-template-columns:56px minmax(0,1fr);} .tl .mins{grid-column:2;justify-self:start} }
+
+/* ---------- Γονείς & λογότυπο ---------- */
+.duo{display:grid;grid-template-columns:1fr;gap:28px}
+@media (max-width:980px){ .duo{grid-template-columns:1fr} }
+.duo-card{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:40px;align-items:center;padding:32px 40px;background:var(--sheet);border:1px solid var(--border);border-radius:14px}
+.duo-card .txt{display:grid;gap:14px;align-content:start;min-width:0}
+.duo-card .phone{width:270px}
+.duo-card .txt p{font-size:1.1rem;max-width:46ch}
+@media (max-width:620px){ .duo-card{grid-template-columns:1fr} .duo-card .phone{justify-self:center} }
+.logo-slot{width:56px;height:56px;border-radius:12px;border:2px dashed var(--a-border);display:grid;place-items:center;color:var(--a-faint);font-size:10px;font-weight:800;text-align:center;line-height:1.1;background:var(--a-sheet);overflow:hidden;flex:none}
+.logo-slot img{width:100%;height:100%;object-fit:contain}
+.upload-btn{display:inline-flex;align-items:center;gap:8px;cursor:pointer}
+.upload-btn input{position:absolute;opacity:0;width:1px;height:1px}
+
+/* ---------- FAQ ---------- */
+.faq{display:grid;border-top:1px solid var(--border)}
+.faq details{border-bottom:1px solid var(--border)}
+.faq summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:16px;align-items:center;padding:18px 0;font-weight:800;font-size:1.12rem}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";color:var(--ink);font-size:1.5rem;font-weight:700;line-height:1}
+.faq details[open] summary::after{content:"–"}
+.faq details p{padding:0 0 20px;color:var(--muted);font-size:1.02rem}
+
+/* ---------- Τι έρχεται ---------- */
+.road{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border-top:2px dashed var(--border)}
+.road > div{padding:18px 18px 4px 0;display:grid;gap:6px;align-content:start;position:relative}
+.road > div::before{content:"";position:absolute;top:-7px;left:0;width:12px;height:12px;border-radius:50%;background:var(--paper);border:2px solid var(--ink)}
+.road p{font-size:.96rem;color:var(--muted);line-height:1.4}
+.road .tag{font-size:.75rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--ink)}
+@media (max-width:900px){ .road{grid-template-columns:1fr 1fr;row-gap:20px} }
+@media (max-width:520px){ .road{grid-template-columns:1fr} }
+
+/* ---------- Στόχοι πιλότου ---------- */
+.goals{margin-top:44px;display:grid;gap:18px}
+.goal-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.goal{background:var(--sheet);border:1px solid var(--border);border-radius:12px;padding:16px;display:grid;gap:6px;align-content:start}
+.goal .big{font-size:2rem}
+.goal p{font-size:.94rem;color:var(--muted);line-height:1.4}
+@media (max-width:900px){ .goal-grid{grid-template-columns:1fr 1fr} }
+@media (max-width:520px){ .goal-grid{grid-template-columns:1fr} }
+
+/* ---------- Κατέβασμα ---------- */
+.dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+@media (max-width:900px){ .dl{grid-template-columns:1fr} }
+.dl-card{background:var(--sheet);border:1px solid var(--border);border-radius:14px;padding:22px;display:grid;grid-template-columns:132px minmax(0,1fr);gap:18px;align-items:center}
+.qr-box{width:132px;height:132px;background:#FFFFFF;border-radius:10px;padding:6px;border:1px solid var(--border)}
+.qr-box.empty{display:grid;place-items:center;color:var(--faint);font-size:.8rem;text-align:center;border-style:dashed;background:var(--paper)}
+.dl-card .txt{display:grid;gap:6px;min-width:0}
+.dl-card p{font-size:.94rem;color:var(--muted);line-height:1.4}
+.dl-card a{word-break:break-all;font-size:.85rem}
+.cam{position:relative;height:150px;border-radius:12px;background:#1B1E27;display:grid;place-items:center;overflow:hidden}
+.cam::before{content:"";position:absolute;width:100px;height:100px;border:3px dashed rgba(255,255,255,.55);border-radius:12px}
+.cam .q{width:78px;height:78px;background:#fff;padding:4px;border-radius:4px;opacity:0;transform:scale(.8);transition:all .35s}
+.cam.on .q{opacity:1;transform:none}
+.cam .ok{position:absolute;inset:0;display:grid;place-items:center;background:rgba(47,107,58,.85);color:#fff;font-weight:800;font-size:15px;opacity:0;transition:opacity .3s}
+.cam.done .ok{opacity:1}
+.cam .hint{position:absolute;bottom:8px;left:0;right:0;text-align:center;color:rgba(255,255,255,.75);font-size:11px}
+.mid-act{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.mid-act .btn{min-height:44px;padding:9px 16px;font-size:.98rem}
+.mid-act .btn[disabled]{opacity:.45;cursor:default;transform:none}
+.mtbl{width:100%;border-collapse:collapse;font-size:.95rem}
+.mtbl th{text-align:left;font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:8px;border-bottom:2px solid var(--border)}
+.mtbl td{padding:9px 8px;border-bottom:1px solid var(--divider);font-variant-numeric:tabular-nums}
+.mtbl td.n,.mtbl th.n{text-align:right}
+.mtbl tr.me td{background:var(--ink-tint)}
+
+.reveal{animation:rise .6s ease-out both}
+@keyframes rise{from{transform:translateY(10px);opacity:.001}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
+</style>
+<style>[hidden]{display:none!important}body{margin:0}img{max-width:100%}</style>
+
+<div id="nojs" style="position:sticky;top:0;z-index:70;background:#A3341F;color:#FFFFFF;padding:12px max(16px, env(safe-area-inset-left,0px));font:600 15px/1.4 system-ui,sans-serif;text-align:center">Η προεπισκόπηση αρχείων του κινητού δεν τρέχει τα κουμπιά της σελίδας. Άνοιξέ τη από το link της σελίδας στο Claude ή στο Safari/Chrome.</div>
+
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="efront, αρχή σελίδας"><img src="data:image/png;base64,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" alt="">efront</a>
+    <nav class="nav" aria-label="Ενότητες">
+      <a href="#demo" data-sec="demo">Ζωντανά</a>
+      <a href="#day" data-sec="day">Μια μέρα</a>
+      <a href="#roles" data-sec="roles">Ρόλοι</a>
+      <a href="#calc" data-sec="calc" class="keep">Τι κερδίζεις</a>
+      <a href="#panel" data-sec="panel">Γραμματεία</a>
+      <a href="#faq" data-sec="faq">Ερωτήσεις</a>
+      <a href="#start" data-sec="start">Ξεκίνημα</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+<!-- ================= HERO ================= -->
+<section class="hero" data-sec-id="top">
+  <div class="wrap hero-grid">
+    <div class="hero-copy reveal">
+      <span class="for-school"><span class="dot"></span>Για φροντιστήρια κάθε μεγέθους</span>
+      <h1>Όλο το φροντιστήριο, σε ένα <span class="hl">τετράδιο</span> στο κινητό.</h1>
+      <p class="lede">Παρουσίες, βαθμοί, πρόγραμμα, δίδακτρα και ενημέρωση των γονέων, σε μία εφαρμογή για γραμματεία, καθηγητές, γονείς και μαθητές. Λιγότερα τηλέφωνα, λιγότερα χαρτιά, γονείς που ξέρουν τι γίνεται.</p>
+      <div class="hero-stats" aria-live="polite">
+        <div><span class="big num" data-out="hWeek">7,5<small>ώρες</small></span><span class="stat-label">λιγότερη δουλειά κάθε εβδομάδα</span></div>
+        <div><span class="big num" data-out="eurYear">2.600<small>€</small></span><span class="stat-label">αξία χρόνου ανά σχολική χρονιά</span></div>
+        <div><span class="big num" data-out="days">38<small>ημέρες</small></span><span class="stat-label">8ωρης δουλειάς που επιστρέφουν</span></div>
+      </div>
+      <p class="fict">Εκτίμηση για φροντιστήριο 50 μαθητών. Άλλαξε τα νούμερα στην ενότητα «Τι κερδίζεις».</p>
+      <div class="cta-row">
+        <a class="btn primary" href="#demo">Δες το να δουλεύει <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></a>
+        <a class="btn ghost" href="#calc">Υπολόγισε την εξοικονόμηση</a>
+      </div>
+      <div class="cta-row" style="margin-top:6px"><a class="btn primary" href="https://apps.apple.com/gr/app/efront/id6822522344?l=el" target="_blank" rel="noopener">App Store</a><a class="btn primary" href="https://play.google.com/store/apps/details?id=gr.frontistirio.app" target="_blank" rel="noopener">Google Play</a></div>
+      <p style="font-size:.98rem;color:var(--muted)">Ερωτήσεις; <a href="mailto:efront.app.official@gmail.com"><b>efront.app.official@gmail.com</b></a></p>
+    </div>
+    <div class="hero-phone">
+      <div class="phone" id="heroPhone"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= DEMO ================= -->
+<section id="demo" data-sec-id="demo">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">Ζωντανή επίδειξη</span>
+      <h2>Πατάς ένα κουμπί αριστερά. Ο γονιός το μαθαίνει δεξιά.</h2>
+      <p class="lede">Δοκίμασε τις πιο συχνές δουλειές της ημέρας. Ό,τι σήμερα θέλει τηλέφωνο, χαρτί ή Viber, εδώ γίνεται με ένα πάτημα και φτάνει αμέσως σε όποιον αφορά.</p>
+    </div>
+    <div class="demo">
+      <div class="scn-tabs" role="tablist" aria-label="Σενάρια">
+        <button role="tab" data-scn="att" class="on">Παρουσίες</button>
+        <button role="tab" data-scn="grades">Βαθμοί</button>
+        <button role="tab" data-scn="cancel">Ακύρωση μαθήματος</button>
+        <button role="tab" data-scn="ann">Ανακοίνωση</button>
+        <button role="tab" data-scn="fees">Δίδακτρα</button>
+        <button role="tab" data-scn="qr">Άφιξη με QR</button>
+        <button role="tab" data-scn="mock">Πανελλαδικές</button>
+      </div>
+      <div class="stage">
+        <div class="phone-col">
+          <div class="who"><span class="chip" id="whoL">Καθηγητής</span></div>
+          <div class="phone" id="phoneL"></div>
+        </div>
+        <div class="stage-mid">
+          <h3 id="scnTitle" style="font-family:var(--display);font-size:1.6rem">Λήψη παρουσιών</h3>
+          <ol class="step-list" id="scnSteps"></ol>
+          <div class="mid-act" id="scnExtra"></div>
+          <div class="flow-arrow" aria-hidden="true" id="flowLbl">ειδοποίηση</div>
+          <div class="compare">
+            <div><span class="k">Σήμερα</span><span class="v num" id="cmpBefore">12 λεπτά</span><span class="d" id="cmpBeforeD"></span></div>
+            <div><span class="k">Με efront</span><span class="v num" id="cmpAfter">1 λεπτό</span><span class="d" id="cmpAfterD"></span></div>
+          </div>
+          <button class="reset" id="scnReset" type="button">Ξανά από την αρχή</button>
+          <span class="fict">Τα ονόματα είναι φανταστικά. Οι οθόνες ακολουθούν το στυλ της εφαρμογής.</span>
+        </div>
+        <div class="phone-col">
+          <div class="who"><span class="chip" id="whoR">Γονέας</span></div>
+          <div class="phone" id="phoneR"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ================= DAY ================= -->
+<section id="day" data-sec-id="day">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">Ένα απόγευμα στο φροντιστήριο</span>
+      <h2>Ίδιο απόγευμα, δύο εκδοχές.</h2>
+      <p class="lede">Μια συνηθισμένη Πέμπτη στη γραμματεία, ώρα με την ώρα. Γύρισε τον διακόπτη.</p>
+    </div>
+    <div class="day-top">
+      <div class="day-toggle" role="group" aria-label="Εκδοχή">
+        <button type="button" data-day="before" class="on" aria-pressed="true">Χωρίς efront</button>
+        <button type="button" data-day="after" aria-pressed="false">Με efront</button>
+      </div>
+      <div class="day-total bad" id="dayTotal"><span class="big num" id="dayMin">99</span><span class="stat-label" id="dayLbl">λεπτά σε τηλέφωνα, χαρτιά και Excel</span></div>
+    </div>
+    <div class="timeline" id="timeline"></div>
+    <p class="fict" style="margin-top:12px">Παράδειγμα τυπικού απογεύματος. Οι χρόνοι είναι εκτιμήσεις.</p>
+  </div>
+</section>
+<!-- ================= ROLES ================= -->
+<section id="roles" data-sec-id="roles">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">Για τον καθένα</span>
+      <h2>Τέσσερις ρόλοι, μία εφαρμογή.</h2>
+      <p class="lede">Ο καθένας βλέπει μόνο ό,τι τον αφορά. Η γραμματεία έχει επιπλέον πίνακα ελέγχου στον υπολογιστή.</p>
+    </div>
+    <div class="role-tabs" role="tablist" aria-label="Ρόλοι" id="roleTabs"></div>
+    <div class="role-intro"><p id="roleIntro"></p><span class="role-count" id="roleCount"></span></div>
+    <div class="feat-grid" id="featGrid"></div>
+  </div>
+</section>
+
+
+<!-- ================= ΓΟΝΕΙΣ & ΛΟΓΟΤΥΠΟ ================= -->
+<section id="parents" data-sec-id="parents">
+  <div class="wrap">
+    <div class="duo">
+      <div class="duo-card">
+        <div class="txt">
+          <span class="eyebrow">Κάθε Κυριακή, 19:00</span>
+          <h3 style="font-family:var(--display);font-size:1.9rem;line-height:1.1">Η εβδομάδα του παιδιού, σε μία οθόνη.</h3>
+          <p style="color:var(--muted)">Ο γονιός παίρνει ειδοποίηση με τη σύνοψη: παρουσίες, νέοι βαθμοί και ό,τι εκκρεμεί. Χωρίς να ρωτήσει κανέναν.</p>
+        </div>
+        <div class="phone" id="digestPhone"></div>
+      </div>
+      <div class="duo-card">
+        <div class="txt">
+          <span class="eyebrow">Η δική σας εφαρμογή</span>
+          <h3 style="font-family:var(--display);font-size:1.9rem;line-height:1.1">Με το λογότυπο του φροντιστηρίου σας.</h3>
+          <p style="color:var(--muted)">Το λογότυπο του φροντιστηρίου εμφανίζεται σε όλους: μαθητές, γονείς και καθηγητές. Δοκίμασέ το τώρα με μια εικόνα του λογοτύπου σας.</p>
+          <label class="btn ghost upload-btn" for="logoIn"><input type="file" id="logoIn" accept="image/*">Βάλε το λογότυπο</label>
+          <span class="fict" id="logoNote">Η εικόνα μένει μόνο σε αυτόν τον υπολογιστή.</span>
+        </div>
+        <div class="phone" id="brandPhone"></div>
+      </div>
+    </div>
+  </div>
+</section>
+<!-- ================= CALC ================= -->
+<section id="calc" data-sec-id="calc">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">Τι κερδίζεις</span>
+      <h2>Πόση ώρα γλιτώνει το φροντιστήριο, και πόσο αξίζει.</h2>
+      <p class="lede">Βάλε τα νούμερα του φροντιστηρίου σου. Ο υπολογισμός είναι συντηρητικός: μετράει μόνο δουλειές που η εφαρμογή κάνει αυτόματα ή συντομεύει, με χρόνους που μπορείς να αλλάξεις στον πίνακα παρακάτω.</p>
+    </div>
+    <div class="calc">
+      <form class="panel inputs" id="calcForm" onsubmit="return false">
+        <div class="field">
+          <div class="field-top"><label for="inStudents">Μαθητές</label><output id="oStudents" for="inStudents">50</output></div>
+          <input type="range" id="inStudents" min="10" max="400" step="5" value="50">
+        </div>
+        <div class="field">
+          <div class="field-top"><label for="inLessons">Μαθήματα την εβδομάδα</label><output id="oLessons" for="inLessons">30</output></div>
+          <input type="range" id="inLessons" min="5" max="200" step="1" value="30">
+          <span class="help">Όλα τα τμήματα μαζί, π.χ. 10 τμήματα × 3 ώρες.</span>
+        </div>
+        <div class="field">
+          <div class="field-top"><label for="inCostS">Κόστος ώρας γραμματείας</label><output id="oCostS" for="inCostS">7,6 €</output></div>
+          <input type="range" id="inCostS" min="5" max="20" step="0.1" value="7.6">
+          <span class="help">7,6 € = κατώτατος μισθός 2026 (920 €) με δώρα, επιδόματα και εργοδοτικές εισφορές, ανά ώρα.</span>
+        </div>
+        <div class="field">
+          <div class="field-top"><label for="inCostT">Κόστος ώρας καθηγητή</label><output id="oCostT" for="inCostT">10 €</output></div>
+          <input type="range" id="inCostT" min="5" max="30" step="0.5" value="10">
+        </div>
+        <div class="field">
+          <div class="field-top"><label for="inWeeks">Εβδομάδες μαθημάτων τον χρόνο</label><output id="oWeeks" for="inWeeks">40</output></div>
+          <input type="range" id="inWeeks" min="20" max="50" step="1" value="40">
+          <span class="help">Σεπτέμβριος έως Ιούνιος, χωρίς τις διακοπές.</span>
+        </div>
+      </form>
+
+      <div class="results">
+        <div class="res-head" aria-live="polite">
+          <div><span class="stat-label">Ώρες την εβδομάδα</span><span class="big num" data-out="hWeek">7,5</span></div>
+          <div><span class="stat-label">Ώρες τον χρόνο</span><span class="big num" data-out="hYear">300</span></div>
+          <div><span class="stat-label">Αξία τον μήνα</span><span class="big num" data-out="eurMonth">260 €</span></div>
+          <div class="key"><span class="stat-label">Αξία τον χρόνο</span><span class="big num" data-out="eurYear">2.600 €</span></div>
+        </div>
+
+        <div class="chart-card">
+          <header>
+            <h3>Λεπτά την εβδομάδα, ανά δουλειά</h3>
+            <div class="legend"><span><i style="background:var(--faint)"></i>Σήμερα</span><span><i style="background:var(--ink)"></i>Με efront</span></div>
+          </header>
+          <div class="chart-wrap" id="barsChart"></div>
+          <span class="chart-tip">Πάτα σε μια δουλειά για να τη βγάλεις από τον υπολογισμό, αν δεν σας αφορά.</span>
+        </div>
+
+        <div class="two">
+          <div class="chart-card">
+            <header>
+              <h3>Αθροιστικό κέρδος μέσα στη χρονιά</h3>
+              <div class="legend"><span><i style="background:var(--ink)"></i>€ σε χρόνο</span></div>
+            </header>
+            <div class="chart-wrap" id="cumChart"></div>
+          </div>
+          <div class="chart-card">
+            <header><h3>Ποιος γλιτώνει χρόνο</h3></header>
+            <div id="splitChart"></div>
+          </div>
+        </div>
+
+        <details class="assume" id="assume">
+          <summary>Πώς υπολογίζεται (και άλλαξε τις υποθέσεις)</summary>
+          <div class="tbl-wrap">
+            <table class="as">
+              <thead><tr><th></th><th>Δουλειά</th><th>Ποιος</th><th>Πόσες φορές / εβδ.</th><th>Σήμερα (λεπτά)</th><th>Με efront (λεπτά)</th><th>Κέρδος / εβδ.</th></tr></thead>
+              <tbody id="asBody"></tbody>
+            </table>
+          </div>
+          <div class="notes">
+            <p><b>Υποθέσεις συχνότητας:</b> κάθε μαθητής κάνει κατά μέσο όρο <input id="inPerStudent" type="number" min="1" max="15" step="0.5" value="4" style="width:56px"> ώρες μάθημα την εβδομάδα, απουσιάζει στο <input id="inAbs" type="number" min="0" max="40" step="1" value="8" style="width:56px">% των ωρών, και γράφει ένα τεστ κάθε δύο εβδομάδες.</p>
+            <p><b>Κόστος ώρας γραμματείας:</b> 920 € × 14 μισθοί ÷ 12 ÷ 173,3 ώρες ≈ 6,19 € μικτά, συν περίπου 22% εργοδοτικές εισφορές ≈ 7,6 €. Το κόστος καθηγητή είναι υπόθεση και αλλάζει από τον δρομέα.</p>
+            <p>Οι χρόνοι είναι εκτιμήσεις για ένα τυπικό φροντιστήριο και όχι μετρήσεις. Τον πρώτο μήνα χρήσης μετράμε μαζί τα πραγματικά νούμερα του δικού σας φροντιστηρίου.</p>
+          </div>
+        </details>
+
+        <div class="extra">
+          <div class="panel">
+            <span class="eyebrow">Σενάριο, δεν μπαίνει στο σύνολο</span>
+            <h3>Αν η καλύτερη επικοινωνία κρατήσει έναν μαθητή που θα έφευγε</h3>
+            <div class="inline-in">
+              <label for="inFee">Δίδακτρα τον μήνα</label><input id="inFee" type="number" min="20" max="600" step="5" value="100"><span>€</span>
+              <label for="inMonths">για</label><input id="inMonths" type="number" min="1" max="10" step="1" value="8"><span>μήνες</span>
+            </div>
+            <span class="scenario-num num" id="retainOut">800 €</span>
+            <p class="chart-tip">Ένας μόνο μαθητής που μένει αξίζει όσο αρκετοί μήνες εξοικονόμησης χρόνου.</p>
+          </div>
+          <div class="panel">
+            <span class="eyebrow">Κέρδη που δεν μετράμε σε ευρώ</span>
+            <ul class="plain">
+              <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Ο γονιός μαθαίνει για την απουσία την ίδια στιγμή, όχι το βράδυ.</li>
+              <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Οι οφειλές φαίνονται με μια ματιά και οι υπενθυμίσεις φεύγουν χωρίς αμήχανα τηλέφωνα.</li>
+              <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Βλέπεις έγκαιρα ποιος μαθητής πέφτει σε βαθμούς ή παρουσίες.</li>
+              <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Επαγγελματική εικόνα απέναντι σε γονείς που συγκρίνουν φροντιστήρια.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= WEB PANEL ================= -->
+<section id="panel" data-sec-id="panel">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">Για τη γραμματεία, στον υπολογιστή</span>
+      <h2>Ο πίνακας που ανοίγεις το πρωί.</h2>
+      <p class="lede">Ό,τι περιμένει ενέργεια, με σειρά προτεραιότητας. Έσοδα, πρόγραμμα και μαθητές που θέλουν προσοχή, χωρίς Excel. Πάτα στο μενού αριστερά.</p>
+    </div>
+    <div class="browser">
+      <div class="b-bar"><i></i><i></i><i></i><span class="b-url">efront · Πίνακας ελέγχου</span></div>
+      <div class="b-body">
+        <div class="b-side" id="wSide"></div>
+        <div class="b-main" id="wMain"></div>
+      </div>
+    </div>
+    <p class="fict" style="margin-top:12px">Παράδειγμα με φανταστικά δεδομένα.</p>
+  </div>
+</section>
+
+<!-- ================= TRUST ================= -->
+<section id="trust" data-sec-id="trust">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">Ασφάλεια και αξιοπιστία</span>
+      <h2>Τα δεδομένα των παιδιών, σε ασφαλές μέρος.</h2>
+    </div>
+    <div class="trust" id="trustGrid"></div>
+  </div>
+</section>
+
+
+<!-- ================= FAQ ================= -->
+<section id="faq" data-sec-id="faq">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">Συχνές ερωτήσεις</span>
+      <h2>Ό,τι θα ρωτούσε κάθε φροντιστήριο.</h2>
+    </div>
+    <div class="faq" id="faqList"></div>
+  </div>
+</section>
+
+<!-- ================= ROADMAP ================= -->
+<section id="next" data-sec-id="next">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">Τι έρχεται μετά</span>
+      <h2>Μεγαλώνει μαζί με το φροντιστήριο.</h2>
+      <p class="lede">Αυτά δεν υπάρχουν ακόμα στην εφαρμογή. Η σειρά τους θα εξαρτηθεί από ό,τι χρειάζονται περισσότερο τα φροντιστήρια που τη χρησιμοποιούν.</p>
+    </div>
+    <div class="road">
+      <div><span class="tag">Android</span><h3>Δημόσια στο Google Play</h3><p>Σήμερα σε κλειστή δοκιμή. Ανοίγει σε όλους μετά τις 14 ημέρες δοκιμής που ζητά η Google.</p></div>
+      <div><span class="tag">Πληρωμές</span><h3>Πληρωμή δόσεων online</h3><p>Ο γονιός πληρώνει με κάρτα από την εφαρμογή και η δόση κλείνει μόνη της.</p></div>
+      <div><span class="tag">Λογιστήριο</span><h3>Ηλεκτρονική τιμολόγηση</h3><p>Αποδείξεις προς το myDATA μέσω πιστοποιημένου παρόχου.</p></div>
+      <div><span class="tag">Ασφάλεια</span><h3>Διπλή επαλήθευση</h3><p>Δεύτερο βήμα σύνδεσης για τους λογαριασμούς της γραμματείας.</p></div>
+    </div>
+  </div>
+</section>
+<!-- ================= START ================= -->
+<section id="start" data-sec-id="start">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">Πώς ξεκινάμε</span>
+      <h2>Ξεκινάμε σε τέσσερα βήματα.</h2>
+    </div>
+    <div class="steps">
+      <div><h3>Στήνουμε το φροντιστήριο</h3><p>Τμήματα, ωράρια, αίθουσες και καθηγητές. Οι μαθητές περνάνε μαζικά από ένα αρχείο Excel.</p></div>
+      <div><h3>Μπαίνουν οι καθηγητές</h3><p>Κατεβάζουν την εφαρμογή και παίρνουν παρουσίες από το πρώτο κιόλας μάθημα.</p></div>
+      <div><h3>Μπαίνουν γονείς και μαθητές</h3><p>Με κωδικό πρόσκλησης. Ο γονιός συνδέει όλα τα παιδιά του σε έναν λογαριασμό.</p></div>
+      <div><h3>Βελτιώνουμε μαζί</h3><p>Τον πρώτο μήνα μαζεύουμε κάθε σχόλιο και προσαρμόζουμε ό,τι χρειάζεται το φροντιστήριό σας.</p></div>
+    </div>
+    <div class="goals">
+      <span class="eyebrow">Πώς θα ξέρουμε ότι πέτυχε · προτεινόμενοι στόχοι για τον πρώτο μήνα</span>
+      <div class="goal-grid">
+        <div class="goal"><span class="big num">80%</span><h3>των γονέων συνδεδεμένοι</h3><p>Χωρίς γονείς δεν φεύγουν τα τηλέφωνα. Είναι ο πρώτος αριθμός που κοιτάμε.</p></div>
+        <div class="goal"><span class="big num">100%</span><h3>των μαθημάτων με παρουσίες</h3><p>Κάθε μάθημα περνά από την εφαρμογή, όχι από το χαρτί.</p></div>
+        <div class="goal"><span class="big num">&lt; 1′</span><h3>παρουσίες ανά μάθημα</h3><p>Μετράμε πόσο κρατά στην πράξη, με πραγματικούς καθηγητές.</p></div>
+        <div class="goal"><span class="big num">−50%</span><h3>τηλέφωνα γονέων</h3><p>Μετράμε μία εβδομάδα πριν και μία μετά, στη γραμματεία.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= DOWNLOAD ================= -->
+<section id="get" data-sec-id="get">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">Δοκίμασέ τη τώρα</span>
+      <h2>Σκάναρε και κατέβασέ τη.</h2>
+      <p style="margin-top:10px">Ερωτήσεις ή πρόσβαση δοκιμής: <a href="mailto:efront.app.official@gmail.com"><b>efront.app.official@gmail.com</b></a></p>
+    </div>
+    <div class="dl">
+      <div class="dl-card"><div class="qr-box"><svg viewBox="0 0 37 37" width="100%" height="100%" shape-rendering="crispEdges" role="img" aria-label="QR App Store"><path fill="#fff" d="M0 0h37v37h-37z"/><path class="qrline" stroke="#1f2433" d="M2 2.5h7M11 2.5h3M20 2.5h4M25 2.5h1M28 2.5h7M2 3.5h1M8 3.5h1M12 3.5h1M14 3.5h1M17 3.5h1M22 3.5h1M26 3.5h1M28 3.5h1M34 3.5h1M2 4.5h1M4 4.5h3M8 4.5h1M10 4.5h4M16 4.5h2M21 4.5h3M25 4.5h1M28 4.5h1M30 4.5h3M34 4.5h1M2 5.5h1M4 5.5h3M8 5.5h1M10 5.5h2M13 5.5h2M17 5.5h1M19 5.5h1M21 5.5h1M25 5.5h1M28 5.5h1M30 5.5h3M34 5.5h1M2 6.5h1M4 6.5h3M8 6.5h1M10 6.5h2M13 6.5h1M15 6.5h12M28 6.5h1M30 6.5h3M34 6.5h1M2 7.5h1M8 7.5h1M10 7.5h1M12 7.5h1M15 7.5h2M22 7.5h2M28 7.5h1M34 7.5h1M2 8.5h7M10 8.5h1M12 8.5h1M14 8.5h1M16 8.5h1M18 8.5h1M20 8.5h1M22 8.5h1M24 8.5h1M26 8.5h1M28 8.5h7M10 9.5h1M12 9.5h1M14 9.5h1M16 9.5h1M18 9.5h1M22 9.5h3M2 10.5h1M4 10.5h5M14 10.5h3M18 10.5h4M24 10.5h1M26 10.5h1M28 10.5h5M3 11.5h3M9 11.5h5M15 11.5h1M18 11.5h9M28 11.5h2M31 11.5h2M34 11.5h1M3 12.5h2M6 12.5h1M8 12.5h2M13 12.5h5M22 12.5h1M27 12.5h1M30 12.5h1M32 12.5h2M2 13.5h1M4 13.5h2M7 13.5h1M10 13.5h4M15 13.5h1M17 13.5h1M20 13.5h2M23 13.5h1M25 13.5h2M30 13.5h3M34 13.5h1M2 14.5h2M5 14.5h2M8 14.5h1M11 14.5h2M16 14.5h3M20 14.5h1M22 14.5h1M29 14.5h3M2 15.5h3M7 15.5h1M11 15.5h3M15 15.5h1M17 15.5h1M19 15.5h3M23 15.5h6M31 15.5h1M33 15.5h2M2 16.5h1M4 16.5h1M6 16.5h3M11 16.5h2M15 16.5h5M23 16.5h1M26 16.5h3M31 16.5h1M33 16.5h1M3 17.5h1M6 17.5h2M9 17.5h5M17 17.5h1M22 17.5h2M25 17.5h8M2 18.5h1M5 18.5h1M7 18.5h5M13 18.5h3M17 18.5h3M21 18.5h1M24 18.5h1M27 18.5h1M29 18.5h2M34 18.5h1M4 19.5h4M13 19.5h1M18 19.5h1M20 19.5h6M28 19.5h2M31 19.5h4M3 20.5h2M7 20.5h4M17 20.5h2M20 20.5h1M26 20.5h2M29 20.5h2M32 20.5h2M3 21.5h1M5 21.5h2M11 21.5h3M15 21.5h1M17 21.5h1M20 21.5h5M26 21.5h1M28 21.5h5M34 21.5h1M2 22.5h3M6 22.5h1M8 22.5h1M10 22.5h3M17 22.5h1M20 22.5h2M29 22.5h3M33 22.5h1M2 23.5h2M7 23.5h1M9 23.5h3M13 23.5h6M20 23.5h9M31 23.5h1M34 23.5h1M2 24.5h1M4 24.5h1M6 24.5h1M8 24.5h1M12 24.5h3M19 24.5h1M22 24.5h2M26 24.5h1M30 24.5h1M33 24.5h1M2 25.5h1M5 25.5h1M7 25.5h1M9 25.5h3M14 25.5h1M16 25.5h1M18 25.5h1M21 25.5h3M25 25.5h3M30 25.5h3M34 25.5h1M2 26.5h1M4 26.5h1M6 26.5h3M12 26.5h1M14 26.5h2M19 26.5h1M21 26.5h1M24 26.5h1M26 26.5h6M33 26.5h1M10 27.5h3M15 27.5h2M18 27.5h2M21 27.5h1M23 27.5h1M25 27.5h2M30 27.5h1M32 27.5h1M34 27.5h1M2 28.5h7M12 28.5h1M17 28.5h3M22 28.5h5M28 28.5h1M30 28.5h1M32 28.5h2M2 29.5h1M8 29.5h1M10 29.5h1M12 29.5h1M14 29.5h1M18 29.5h3M22 29.5h2M25 29.5h2M30 29.5h4M2 30.5h1M4 30.5h3M8 30.5h1M10 30.5h1M13 30.5h2M18 30.5h1M22 30.5h1M26 30.5h6M33 30.5h1M2 31.5h1M4 31.5h3M8 31.5h1M10 31.5h1M12 31.5h2M17 31.5h1M20 31.5h2M24 31.5h1M26 31.5h2M30 31.5h5M2 32.5h1M4 32.5h3M8 32.5h1M10 32.5h1M12 32.5h4M17 32.5h4M23 32.5h2M26 32.5h4M32 32.5h1M2 33.5h1M8 33.5h1M11 33.5h1M17 33.5h1M20 33.5h1M22 33.5h2M25 33.5h1M28 33.5h1M30 33.5h1M32 33.5h1M2 34.5h7M10 34.5h2M13 34.5h5M19 34.5h2M24 34.5h1M26 34.5h1M29 34.5h1M33 34.5h1"/></svg></div><div class="txt"><h3>iPhone</h3><p>Διαθέσιμη στο App Store για την Ελλάδα.</p><a href="https://apps.apple.com/gr/app/efront/id6822522344?l=el" target="_blank" rel="noopener">apps.apple.com/…/efront</a></div></div>
+      <div class="dl-card"><div class="qr-box"><svg viewBox="0 0 41 41" width="100%" height="100%" shape-rendering="crispEdges" role="img" aria-label="QR"><path fill="#fff" d="M0 0h41v41h-41z"/><path class="qrline" stroke="#1f2433" d="M2 2.5h7m1 0h4m1 0h5m1 0h5m6 0h7m-37 1h1m5 0h1m1 0h2m5 0h5m1 0h1m1 0h2m3 0h1m1 0h1m5 0h1m-37 1h1m1 0h3m1 0h1m1 0h1m1 0h1m3 0h1m4 0h1m1 0h1m1 0h1m1 0h4m1 0h1m1 0h3m1 0h1m-37 1h1m1 0h3m1 0h1m5 0h2m1 0h4m2 0h1m1 0h1m1 0h1m1 0h2m1 0h1m1 0h3m1 0h1m-37 1h1m1 0h3m1 0h1m1 0h1m2 0h5m2 0h2m1 0h2m3 0h1m1 0h1m1 0h1m1 0h3m1 0h1m-37 1h1m5 0h1m3 0h1m1 0h1m1 0h2m6 0h2m1 0h1m4 0h1m5 0h1m-37 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-28 1h2m2 0h8m1 0h2m1 0h4m-29 1h1m2 0h6m1 0h3m6 0h1m1 0h4m1 0h1m1 0h2m2 0h1m1 0h3m-37 1h3m2 0h1m1 0h1m2 0h1m5 0h3m5 0h1m1 0h2m3 0h5m-32 1h1m1 0h1m2 0h3m1 0h1m1 0h2m2 0h7m1 0h1m1 0h2m2 0h1m2 0h1m-33 1h1m4 0h2m1 0h1m1 0h1m1 0h2m1 0h2m1 0h3m1 0h1m2 0h2m3 0h3m-37 1h1m1 0h2m2 0h2m1 0h1m1 0h5m7 0h2m2 0h2m1 0h1m5 0h1m-37 1h1m1 0h4m3 0h3m3 0h2m1 0h1m2 0h1m1 0h2m1 0h3m3 0h2m-34 1h1m2 0h1m2 0h1m2 0h5m1 0h2m1 0h2m5 0h1m1 0h1m1 0h1m2 0h5m-33 1h1m2 0h1m12 0h3m4 0h1m1 0h1m1 0h1m1 0h4m-36 1h1m1 0h5m1 0h2m1 0h1m1 0h1m2 0h2m2 0h2m1 0h2m1 0h2m1 0h2m2 0h2m-36 1h2m1 0h2m4 0h2m1 0h1m1 0h1m2 0h1m3 0h5m1 0h1m1 0h1m1 0h1m1 0h1m-34 1h1m2 0h2m1 0h1m2 0h1m1 0h1m1 0h2m1 0h2m1 0h1m3 0h3m1 0h1m3 0h1m2 0h1m1 0h1m-37 1h1m1 0h4m1 0h1m5 0h4m1 0h3m1 0h1m1 0h4m2 0h1m1 0h2m2 0h1m-37 1h2m4 0h1m1 0h2m1 0h1m2 0h1m1 0h2m1 0h2m3 0h1m1 0h8m-34 1h2m3 0h1m1 0h1m1 0h4m2 0h1m1 0h3m3 0h1m1 0h3m4 0h1m1 0h1m-33 1h3m1 0h1m1 0h3m2 0h1m1 0h2m4 0h1m1 0h1m1 0h1m1 0h1m3 0h1m1 0h1m2 0h1m-37 1h2m2 0h2m1 0h1m3 0h1m4 0h1m1 0h1m7 0h2m1 0h1m1 0h4m-34 1h1m2 0h3m1 0h5m4 0h1m1 0h4m3 0h1m3 0h2m-32 1h2m3 0h1m3 0h2m1 0h1m1 0h1m3 0h2m2 0h2m1 0h5m2 0h2m-34 1h2m1 0h1m1 0h3m1 0h1m1 0h2m1 0h2m6 0h1m1 0h4m2 0h3m2 0h2m-37 1h1m1 0h4m1 0h1m1 0h1m1 0h1m2 0h1m1 0h1m2 0h1m2 0h1m1 0h1m3 0h4m1 0h4m-37 1h1m2 0h1m1 0h2m2 0h2m1 0h4m3 0h2m1 0h5m1 0h5m1 0h3m-29 1h1m1 0h2m3 0h1m1 0h1m1 0h4m2 0h1m2 0h1m3 0h1m1 0h1m-35 1h7m1 0h1m2 0h1m3 0h1m1 0h3m3 0h1m4 0h1m1 0h1m1 0h1m2 0h2m-37 1h1m5 0h1m1 0h5m1 0h1m6 0h1m1 0h4m1 0h1m3 0h1m2 0h1m-36 1h1m1 0h3m1 0h1m1 0h1m2 0h3m1 0h2m1 0h1m1 0h2m4 0h7m3 0h1m-37 1h1m1 0h3m1 0h1m1 0h1m1 0h1m2 0h1m6 0h1m1 0h2m1 0h6m3 0h1m1 0h1m-37 1h1m1 0h3m1 0h1m4 0h2m4 0h1m3 0h3m1 0h1m1 0h2m3 0h3m1 0h1m-37 1h1m5 0h1m2 0h4m1 0h2m1 0h2m4 0h2m5 0h1m1 0h1m1 0h3m-37 1h7m1 0h1m2 0h1m4 0h1m2 0h2m1 0h3m3 0h4m1 0h1m2 0h1"/></svg></div><div class="txt"><h3>Android</h3><p>Σε κλειστή δοκιμή. Ανοίγει σε όσους έχουν πρόσκληση ως δοκιμαστές.</p><a href="https://play.google.com/store/apps/details?id=gr.frontistirio.app" target="_blank" rel="noopener">play.google.com/…/gr.frontistirio.app</a></div></div>
+      <div class="dl-card" style="grid-template-columns:1fr"><div class="txt"><h3>Λογαριασμός δοκιμής</h3><p>Μπες σε ένα έτοιμο φροντιστήριο με φανταστικούς μαθητές και δοκίμασε κάθε ρόλο: γραμματεία, καθηγητή, γονέα, μαθητή. Ζήτησέ μας κωδικούς δοκιμής.</p></div></div>
+    </div>
+    <div class="closing">
+      <div style="display:grid;gap:12px">
+        <h2>Λιγότερες ώρες στο τηλέφωνο, περισσότερες στη διδασκαλία.</h2>
+        <p>Με τα νούμερα που έβαλες, το efront επιστρέφει στο φροντιστήριο <b class="num" data-out="hYear2">300 ώρες</b> τον χρόνο.</p>
+      </div>
+      <div style="text-align:right"><span class="big num" data-out="eurYear">2.600 €</span><div class="stat-label" style="color:inherit;opacity:.8">αξία χρόνου τον χρόνο</div></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>efront · Αλέξανδρος Ταμπάκης · Νοέμβριος 2026</span>
+    <span>Επικοινωνία: <a href="mailto:efront.app.official@gmail.com">efront.app.official@gmail.com</a></span>
+    <span>Τα ποσά είναι εκτιμήσεις αξίας χρόνου με βάση τις υποθέσεις του υπολογιστή. Πηγή για τον κατώτατο μισθό: ΚΥΑ αύξησης κατώτατου μισθού στα 920 € από 1/4/2026 (<a href="https://www.taxheaven.gr/news/73185/katwtatos-misoos-sta-920-eyrw-apo-1h-aprilioy" target="_blank" rel="noopener">taxheaven.gr</a>).</span>
+  </div>
+</footer>
+<div class="kbd-hint" aria-hidden="true"><kbd>←</kbd><kbd>→</kbd> ενότητες</div>
+
+<script>
+(function(){ var n=document.getElementById('nojs'); if(n) n.remove();
+  window.addEventListener('error', function(e){ var d=document.getElementById('jserr'); if(!d){ d=document.createElement('div'); d.id='jserr';
+    d.style.cssText='position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:99;background:#A3341F;color:#fff;padding:10px 14px;border-radius:10px;font:600 13px/1.4 system-ui,sans-serif';
+    document.body.appendChild(d);} d.textContent='Σφάλμα σελίδας: '+(e.message||'άγνωστο')+' (γραμμή '+(e.lineno||'?')+'). Στείλε μου στιγμιότυπο.'; });
+})();
+(function(){
+"use strict";
+const LOGO = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAYAAAA9zQYyAAAjV0lEQVR42u19WbAc53Xe9/9/L7PcFRfbxUIQG0GKLpKSJZKQQpkUVZYroqPYkhXbVUkqeUuVy3TlxQ9JVZKX5MEpJVXxQ6rilzyItspSVBQp2TRJUZRsgZRJkAA3AARAXAAXwN1wt9l6uvs/eeienu7pdS4g3Ttz/1M1mDsLerbvP33+c77zHeY6TcJmGRG4VsLKa6+BpIvJp78M6bQAxqBM2UaMq69AmQK0MmUK0MqUKUArU6YArUwBWpkyBWhlyhSglSlTgFamTAFamQK0MmUK0MqUKUArU6YArUyZArQyBWhlyhSglSlTgFamTAFamTIFaGUK0MqUKUArU6YArUyZArQyZTHTtpqmC2MAlM6Mso0CenFNYjOVk2BIkEOABBZqErClUk5StnFAT1Q5NlcKjGNNMBADxisc0uEK0Mo2DmhtM6NoAhjvhhmCA5yrkEPZHQCaNvkNsDjGlSmDynIoU6YArUwBWpkyBWhlyhSglSlTgFamAK1M2dCYtp0/PBGGsojDFKC3j7mux10RgoNz5pVyiIam3M7AQERwJYEI4JxtKybBtgG0JAIDg25UvNtuC7btgnENTGgg6UC6DsBYYvWS5VzneUzqfTLbaFk0/1U1waHpmhdRkgPbkRCcKUAPDZilhKYbAAgvvnIa33/pHVy4PI+W5YALE6XxvRjfewxmdRKubUXAQ9RTlA/uIP9m6Db5/ycS03TuptAxQs+KHa97rPBzCD33U/w9de4vmRz7d5Xx+Yd24pl/sg/jo2U4Tht8G7hqNuyDNz0wm5i5vog/+o9/iVf+4TwAwNAFGGMeWMiF0EuYuudh7LjnIUjXDoEIYP7fRORfOiCjAIBhIHr/UNSrBs8LLwRKBjAodJbo/s0QBW78eN77kgQ4jgvHJRzaW8Gf/OEJ/M5Th+DYDjinoY6yteH2zAQudFydXcRX//Wf4+KVBUxNVgNwBmdvMBBJrMy8CYE2dh/9HFynHUQGftgNTTAIxsA5oHEvPtUEIDgLmIKMMXDmrUmG7nUXtBLkh+1SEiQRpCS4UsJxCa7rXTuOhOPK4LaUElJ675PgLUTGGBi8F2A9Zw1mcjAGLKxYePa/v42rN+t49g8fhOM44Ky7eNjQEfzX3c1NM+iuT/AnLNRckO3eNQ9NBGga4d/9h7/CxZkF7JoaQdt2E+h9HrKFXsbSzBmYozsxuvMwpGPBBWBoDPfuLaFscnB4gPbAGo5le8ICCoctXe8ZjX4pdt2JTCTBB3EX7LbjwrYl2rZEq+2g1XbRbku0fW/c8frBQmKAqXOY4wa+9dw5jI8IfP1L+7HWZDAMIzjLDBWgp0bFJhP8BVY1BpIMEyMC0hF3BdCuK2EYZfzd62fw2s/PY2qiGgdzD7IJDIxzLF97D9XJAwADpEOY3l3CjjEd7baE7xwhCQCkvxYomfzaEx+HwxiKADgUvlDo3ZDn9TnnMHSAQQRgJd+zO66EbUu0bBfNloNGy0HTcmG1HbQdCVu60ATHaEXDn3/nHJ54QGLPVAkkTZSrO8A1HSRpaFy1xrZQzvRuthMy/98fvPwepJSFFxjjGqzaMqz6bZRHdwJow7I94ArBuh6WCETMCxkIXihAgJTRWLv7dyguZh5kORjACIx5FS7Gut4/FEcEwCfpZWuCOB4EzhhKJke5JLBjzAABkK5E25FoWg4aTQdzSw04LmFh1cX3f7aCf/8vpnF7tQbptFAd3wuhmaHNrYqhseWKJfDiSyIbl68uwtA1z5H6nj/zx2MM0rVhN9dQHt0FzoG52xZAEqbB0ba9+NbuxLh+SCAlIEl2QSx94PVs2ML+mfnv03u/gGBeXC64l3rTNQZNMOgag6Fx6Br34nj/OcxPMUrygS67r6ULBqNqYMeYgbGqjo8+WYahMbzxwRoarT3QNA1SumisL2JkYp/aFG5VIAsRDlkIy6tNOK4L23YhvTgBQnAI7nnXRM9OBNe1u56YAbOLViR9xpJiYEqOi1k0yOhmI7yda/A6beouAoS8cAf8nHsbTk0wGDqHqXOUDI6SKVAyBHSdQ/MLKZ1Np+MQSoYIFsGt2zZWag7GqxocyeE6FmyrBqM0BiKpAL01wNwFcq3WRKvt7eRdFxgbLWPfnnGUTD34kdfWm6g32/59lF6/CIFcE/5fREGWAX5VrlPooN4sXQjklLAAmH8/AwURBjHmp+f8R8k/tn/tuoDtumi0ENkECu55ctMQqJQEqiUNZdMD+excHa22C8EZ2raE1SbwUQD+lsJpN2GUxpSH3iqemQuBWsPC3/7kfVyemQ88MQA8dfIwnjp5JEjRSSlRb7Rx6vQM3vngOkxDywhBkosnSYUNQm8eOhxipKalI4sy/JkSCy/+BpSDAeF8sv/8VtuLm2+veRtKIbyY3LYlBAecIKtBPelNd2iyHQMPaMa8jMb3fvQW5hZqeOzX78dIpdT1nCzuza/NLmD3zlG0bQfvn7+JsqkH4Qcloo5lhhS9YKYeIPYWXZIf73Xt4ZeIF1SSFhr3UyAilId3XC9TQqkdyGyoupO1QednaJqO8x9fx9XZZXz9mc/j0IHdaLftYAPY+1sxAEcO7cWPf/YuHn34Hly4PJ/toalLxqDYAQnR/xoPLfJux2Pw+P2UkmSMnTV6wc+8Kmd0hZDicmzdeMOD6MJSDWOjZeyaGsd6rZmzCCQqJRPTe6ZQKc2gXDLQaKXzHDr54KRYodezxuJmSgrKM7ws0jkecQ9f9PtBNFdOipy05Ym/k+MV1OotrK83sGvnONq24/M00sIUhsWlVa/aZtnJYI6d/bNP93EPGT5QsZAhiQAV54ikPJ4WmlB4UZJi221l44yBpIPjh/dix8RF/PDVt/EbJz+FcskM6JokqafUzDBzbQ435pZw9txNWG0H5ZIe2UhGgJhQCaTUkIFSd32UkUVJ87xECeFKziKIbViRAn4F6K1LDS2ZGr7525/DD189ixdf/kdwxgPQlU0djLNQloOwXmvhF2eu4u2zV2EaWgKYWawkngTA3E1gRgaEkuLkRO+dFVvnLKRQThsMKuQYjCwHg+u6mJqs4l994yTmF9aCmNiVhGf/8/dwdXYxSM9JIiwtN7C82kDJ0JCTsEvwoJQTrIaXRTfP7GGqewzWA36GOH2UYveHqP0JL5m6kBKWkQL0Vge144Ixht27xhF2Rzfm1nDu0hyqFdPndDBogkdSdVkEEwrxkJESN3O/fO3KaFxMPTlrSohv8zw8hRlxoeNxDr94lABVQvysQNtDPVBjQ9LgyRjziTkOpJ+TdVyCrguUTL0ntKB0MKOH9un3G1JKloIzYL3hgDNCpSTQaeCiJA8aqvxFqozhamPo8aAqGTlLePfXmw4cV2K0onsla0o/U8TZf8PbWKs5cnPTblwiILy70mOr3dm3G/hTnwVHkUt/KcGEdF3EMwO1poOvPDqF3/vSfuydMiD4ncipEtI6CMOhsEuEudsWvvvKFTz/+nVUS6Kb4U5qCSOAMUoFNQFw5JAAeqW+BRT8XU/B/3bjbij4+3Grz+Vw73ggQMdrRkEnOLBWd/DVz+/Gn/3Rg7/yosWRA+M4+dBelM238O2/uYzxET3oaEdSpoOS3x2D9z0t12XIFQwwoHeOba6CPxMcKxoDSWByhIPcjSv4e0R1j1DcCTkEjzsl7ocnuR6bKDExzeAde7Qs8MffOARAwrJcaOJOIUF9ZHdc6LrAn/zBCbx0ahb1lu11dlNGtiSh8kg+8WpijA9FfK0RbbKCf/EwL9e4pvse1ess8dqQWOji/cBNy4YQHLomcolJQR6aon14ti2xf7qMPTtMkJTQNHYXGhSK/28uAJISUxMlHNxbwdkLy6iUup+Hekv0vd3md/F7V1mOX4a8CgPePvsJPjg/i5ZlB/mtLz56CI89sj+oBkpJWFlr4s13ZzC3sA4jg20XMNOIRQsYfpNp1omEMfZLockmkbNYapmTegJxUnloDACdQ3COH712Bv/47gyOH5nG9OR44HHuvWdvtwzuF1bmFpZx35FdeO7507gxt+p1tCSBmhBmJsfP1ZQEZO/U7Th2Zvm9X8dNPhGr06GeSVZCvMLIaMiRPAyAJiIITcfMtXm8dWYGv/nkI3joU/fCcWSXFSmjJ1nGGNbWG3j952fxxUeP4jsvnM6JZiN5BqQWUshLe9i2hUvn30GzsR6A+24gmkiiVKrg6InPwDBLkLLnDEH55XFV+h6ItiuGazduY3SkjGOHp1FvWAml7OgiGB+t4NCB3Th38QaqFRPNJIJSpwU7iDjSeRqd+znXsb56CwtzV2EYJdzNxlPGGGpry9i55yB2Tx8GZDteoqeeMnksZlbkpIEw09Rh2w5s20W5ZMJ2nNT4loiBc4ZGqw3XF3JheZuxnipe4rEZg5QOxiZ2Ynr/UTTqq76HvkuLV0pMTk1jYscekHSiMXqkikOJbWDEKL9BWAF6C4xRJhfH792DH//DOfzsjQ/wxOMPQguyFwyuKyM/ImMMH164hmuzc7gyu4x6s53Ctgvr0bFISZp6S9Kh52uahuMPfBaua9/1+psQml8gkrkLMLH0TcpDDwQxaWKiin/2m4/gBy+/iyvfnUfJNAIQj4+WIAQPfkspCev1Js5dnMNP37wEQxepIQr1kuNjAE72pMTIB18fmA7orjIj9+ykHzCjIQBKH3rQiEkOHji+H9O7x3Hxk3k0LY9tJ4nwF391CgtLa37O2fs/SysNXLg873s9luK4OlQiAiMGiqE8GSyMCxBJWK1m5xTSTyoDumH6miJJHID0rhrqdtcmUFOj4o8K0AMBahsT4xV89pGjIZIl4dn/8n28f+66z7ajQITGNLRAvyKvcEd5GY5gzDND22ri43Nvo9Ws+bzs4iUVKSUqI2M4dv9noel6nyFCTxWwl0/Nwkw/BegBAbUEkdvJoMFxCaahoVoxUCl34+SuRFcePtI6UpJbUBjXUVtfxu3FmzCMjchrMSwt3MD+g6sY37EHrmMXK9BQbyEooRhDaVK/CtBbepPYoZFyX7qiI2rYuWwoNxhy5XEaaTTLMT65C/sPHkOjvg7GeR9e1gszRkYnMDK2A9J1+qg2Ug9O48w7RfBXFhcP7fk7KcshhIaj938mc3OXCWsuQNIt7N3TJgzEaKTbZM6KttWmFLA7YPh0QokIm495eWfeM2Mkz1tHFYZ6Qg4i6IJhccXCWt3GjnGvG0Zw5h03KxuRZ9JOFMhJYhYyztFo2Li11PCYfpQc30ekGCjjex8GQFs2ba4+NDpytEDbJUh7Y1rFRN6YCaGJEGeZYLVdNFteLBqOoU1DQ5GIwFeNjoQa5Kv5L6y08e2XruHZ3/8UOGt7krnsTvs/GKLdgyzxXTGNA8zEc397Htfn6hgfMbycexIxKRJPU+J35+FgCOijtdbmAhouQfoE//UWgTYAaCKCYWi4fOU2Lly+BctqB5OnPvvQfpw4PAkhRBBPLy038N75G7BtN1SESY9NicX1NFwCRisCf/H8FQjO8I2nD2JiRAsEyfubZsWirL54P0H3Kf5da3UH33/1HP7Ht99HtRwi91POxjaJ4C8BDweK4H8XlBa5r+APTFQ5IPsj+JMkMGHg7IczePHVM6iUTFTKJW+MGwO++OgxCN5Nn0kpsbbewK+d2Iu//tEZtFp2ci46TJTvpY+GwK5rDP/zOxfx3EtXMTlqgLEU8RdKki1I6ijpyUZERGy654iVNQs3FxsYqejg6NGhThK/YckKOgRAF8DksBD85Sb3FDLexQ7BU6kv6qGJCFwILC6t4oVXz+JTxw/hC489ECIaMbhSRnb/jHHM3lqEaVzAwu0aXnjlA2hCT9j/J9yTQPxhACaqGupNB6u1drIwY09/X5ZmRxzoyV3hQjBMjBrBgM2kYko840GJ1UvyvTRTWY67P5KC+s6oCVyaWYCh6Xj8109AcAHHcX0nT4iGtF5q7Ni901hcWsWBvQuoVkzYdlqKLKeYEoDBEyM3OU+cS5inPhqXEqNQo4wEiIVyzF3AehIGCZp1lCL+mBF9MJW22zrmuBJCMAjBIaXMrIh1ZpRomlcp5JwVGghOOZJblDQcM+ZZe/N/2R67W9KWhaV5ox+deqL14Vcf5Rh0th0kDh/ciXqjhfc+ugLT0FAydZRMAyXTgKFr0EOXkmng1sIKZq7dwsLtOmp1C5zzfNZaEW27XFHFpDJ1UdF0yqlepi+k6P9ThZUtT0zat3cSTzx2H14/9SEuXbmF0Wo5EJKplA3PC/sVPykJt5fXMDO7hNffuJQxA5ui2naxygolanYU0bqLengkipwTMsj6tEH1UqL8PKUC9OaDWrounjx5P6Z3jeP987OoNyyfsUb4+198gkaz64WlJCwu1/H22WtYWW/B0JPTdhEZL9Y7txuZp/giHhtU0OOnAD554aXfJkUfHSxzHRcnju3DiWP7vYGYPoAe/dqf4cPzN1CpGJD+qDXHkdB1kQrm4iMh4qkw6lURzZO7LeJlM4XSM4YUJQieKy7HIM1acexAuzMQmmEMmj/vTzJv29ABcjG+BEWrGjnd1Uhi5KV5WMoBa97jaYsgaeKACjkGM/yIMu+ivyMljoooICvWezrPyx8X0YROHf2WnTpMna2SEb705GlUlmN7Wq9oOIoN/km5pty4GdG+vwRPn3oMim9MU9uyVMgxeFodMpRzDth2IYkhKtj9nKgLl1jW7in2FMhZZ6bikJbCK7Y5THxtplqwBg7InHNwoQVz+oQgtG0HjWaUbZeva5dWeaNC7VmU5HlTu15yZqfkhRqJ2Zekj0DbYarbEI1G1jQ4toPZG7dRb7Y9dXtJOHxgB3ThjQzujEZeWmng1sIqdF0rUPLtHX1cdIhPAq+aUtQR70K+OXW2Suw9D7mH5gxbSrWf90nwJwK4pmH25jJ+8PK7WF6pQ9O04Id78uQxCM66YuFSot6w8M6Hs3j17y94A4VSqaPJOstFq3TxEnzOIE6KN7mmk6YKDCnq2RTGv3WKfu/DAOi6tbl8aKYTHOnRFRp2/3xozhmatSb++odvoVop4eu//QWYho7wlCzq6f2buTaH8bEyms02Xn/jkic0Q9SXYnN8pgmlADEhG0HpFcTU8cjh7EzaJNus8nlGh7skwMPBENBH284mE/yZP++k0zXhFAe0lATdMPDRx7fQbNn4nX96EpPjo2jbdqK8Vyd42PXwcdTrLZw4uhtvnrmaONaNIqRoljLJNS8GzxN/ubPNY7RCmbwgoosgnodmPqAth4ZDwX9yZAsR/Cv9Efw9cr8AyTbKJQOVcgmNppU7GlkIjomJKnRNwNA1NFNGI3eVwCh1tFs2mT+rikcF+Mt9DNiMEQzTMijxdadzYGRkSAj+7mYPDeKhwgf6GxpEEtCExN5dE1hbP4/Zm0u478i+7mjkhPQcYwwty8b12QWs1y00GlZyG1YEcKw/0hH60PSI4C7ZoxcesJnVSMCyQe1KNdbtl0LwZ321/DNI18GRQ7tx35E9+OErb+HWw0cxUulK2QrBIxVEIsK1G4u4Ob+MN07PwJUEPfOnzipQ5JORMhdBivdMHHofi5sL0kt7BM/TUpWK4L+FtDM4I/zzr3waPzl1Huc+jsbE6zXLG7gZCoNrdQunTl/Bx1cWvPmFabslSr+dGFbkZBuyZ28nhxpUQJOuaOxNSn0UA0FKIvIkv37rqYfw9Bfuh+1IcO6Rk575N/8bFy7fRLlkBECvNSw4jgzGJecO34yI4MUzC+nazFSseEIbjZvTBt5nzVNRlcKBMEkEODY0TUDThT+nkNBotbFes+C6XSkwzlkxMCeBtkiqLb49y2TcJUuM5S8Cygx3erw32x5K/sNDH/XdtTegHkGlkDPm9RtyFqjbUuHTbzxtR0VTbZS+OaQYhzreJkVFYvMcwhP1hjcq5BhccLOekcL9/p6UJH4YgxsV2zxSXpYCKUUapFYQU1VGwwsvT0FVAXowSJ8RAAfDN7vp7Q3ILue3ROXlmws2wVJuGhCJbWDIKOh0uiJJdawMmlIoQYhuYUZjnnaF47iwHW/0BAul8ihXIJri2nZE+dzktEmuRbvHi8TsmbnwhEXHVMgxQF65A2QNzWYLLcsJshzjoyXsnhqB6c9dkZKwVmvBsmyYpt5HLF2gL7BgSBHzpgW7xRMzJxt5bwrQW50HLdBotfHyT9/FxSvzXZVRAF86eQRPPX4kJExIqDcs/PztK3jv/A2YRjqok+ZmZ+Z8kQw0KpATTo7S0ZfHziyfQ41GHhxtDinx/370Nmbn1vD4Z+5DtdqtFPZyNAjAtdl57N01BseV+OjiLZQMPaO4QvnE/6xUG4oUTzKaW5HcTY4iOeteBVXloX9lnXsbMikJmq7jwsez+OTaEr7xzOdxz4HdEbYdJRRiDt+zBz92zuCxR+7Bx58sJJPeE9h0lMp2y9nk9StbQBmhRa58QoKmXUiHd+g3hZxvPprDqv2c90ssYFhaXsfYaAU7p8axXmsmzOhGhB9dKZuY3rMDlbKBStlAI5FtFwYcK1RUoSTSUabYSz7XIzEzAspsngXiZXmW0VfOOt/7MAB6rSE3meAvYTsdwXMJciSK0kelJOi6hNBN1OstrNeb2LVjrMu2o+Rfj3GGpdursG0XVttJpI5GFU7736BRogdN42kk9KakhB+UFzejqBZeF8yOBFYbcjj40Fsl5KCNyoBJB8cPT+PtM5fwN6+8hScefxDlkhGMRpYkYwe/cn0Os7eW8N75m2hZNspmcgxNgUIoK9YVsgEZsGjnOKWoH2VwPXJeg8KC59shbTdW2ToE/9FS/wr+IAAVE7/3zOfwwitn8MLf/cIXZ/QeLgdijd2Qo95s462z1/CLd69ms+0yB1sWCxnSgEhF+gYzONRZ9cvkwg6yCf4VpeB/9xT8QwT/fhT8g8M4DnbvHMW//eYXcHN+NdL1/af/9Xlcv3kbhk9G6og1Lt6uwTS09CnFkXalgtIBlFViziimFKCdUqpwDQqkASmThho0Vqgsx+Yq+EdldV0wxrBv72SYxYGZG8v46MINlMtGt1KocZQyiiosqRExVyGUCvCmc9JzBbXsimdOerfHKg+NQdO1cx0HFBqNbOgayqbuAViGJqrmz3NDPNeV0uIEKsR/Tk+/FdwEUrHHE2mnjKISwQrQgwXsQKyRKBhDIfvdFFF0+FqiqCL1q9mBbPXSnAVGmVvpDI40KX1obHexxghXLRY3h4b75AwZoqziSVrvYWJpOytmT2DhxZbJ8AN7qNRHPU9c4EMzVnAwfJ5yEmIbNEpMwfWndFS04kg5AzaJwqlGVfoevA+jef3bJCUYBzh1uNAs4EQTEZqW3Z9gIxUnHSWJMaZRqdO8bSrXA8XbtShRvVHRRwcoduY4ffYTvH9+Fi3LDvjOTz52L05++kDgkaUkrK63cOr0FcwvrgfpvOwWLBSSM6C8NF/uBi55uGceIaqIZgfbJmG0NgwdKoILvPT6ezh1+jKOHNqLXTtH/W5t4MC+XZ4gI3XDkoXFFRw9NIXnnj+NuYV16EmzVqgbPnQ8e9YmL1/ulnr4FHkyByiusJfj0aPhznDrj2qDL6Or4+r1Bbz5zif48hMP45FfO+INcmdduTDqyYKsrNbw01Pv4TceO4rvvPhOTs93Z9Z3eqtVdixRvKiSHmogJdTIgn7P2DjWUarymoZJAXqrtl0xXLtxG6MjZZw4uh+NpuUR/Fm6Ht7k+AgOHdiDcxdvYKRiBiFKLP1H8SxF8XxzGk8jr9JXQP6rUIdLODdCwdzzsaqG0YoG16Wo3IjKcmwd03UB23ZgOy50TQQjKJIuQnBwztBqWSDyyuNxF8fBhZHeDZuR8yXktzxRTNorT+0/zpFGX+1aXqHJaks8eGQck2MGnGERs+sFNIXW8GZderdgRS+eh3Fx7N49kET46ZsfoNFqB/xqFkrPuZLgSglXSnx44Rqu3ZjHleu3UW9YEBEysATXdGhmFSRlNlgpn/VWKEUXE53JHqtMWTTRnJHIX3vyYKqWHQ3BRRNbiODPAIi+CP4MIIkdk6P43d96BD94+Qz+8nvzfgtWSOFUMIyNlEEE2I6DtfUmzl2aw+tvXIwO32Qc5Fgoje2F0E1Ix+7OhkuaSJU5uTVPYCYuc5AciuTIFRRQJ9U1hoXlFr7y+DS+/Pg01uu2x0BEp1NegIvhiD+05drmEvyhSzg+wX+lKUG27I8+CoDIwvS+aXzza6M4f3kOtUbLkx4ggq5ruDm3jP/73VMYqZhgnOHm/BouXF4AAG+D5Lt7cm0Is4rqjoMg6faMRE4qqlD6RpH6HExfcMpsLM2XqMfXLSAJDiytWjh+cBT/7Y8/7U3TDfkMBqDl6LBq/hiFQQe0sZmCugQwjUEyBmKAIZhHpmesb84ekYPdU1Xs33M8TLYDADiSYX5+Bf/pWy+CCBgdMVEpGyGOhoR0bejlEUxMPwBhmCDp+NJioTQBhSRbiEXGDgflccZiZ/q4uCMLNQ74E1Ao3OrFekruPc9PeRzUfW0pJRqWi2bTweMP7cT/+tPPYd/uCupNByLknRnXUKqMxor4A1uPILdJm+qhRQmrr70Gki4mnv4y4LY2AOiM+YOdaqEo4SenPsC3/s+reOvsDFbWGr7cAQPXTJRGd6E6dQ+40D0wh2W5UlNrYY9ZgOpJvRmT7MJL/msnny0YI5RNgWMHR/C7T9+Df/nVwzANgUbLgSZ4aCw0oTK2B2ZpZCi8s0fwp82NoXnP5vDO3w+L3ZQAZLuBJ08+gCdPnsDHn9zChUtzWK1ZELoJzajCdS3YViPUYUAp6WXKYcIhsVEVaboblFNISelOicsc+IuAPDAfmq7g/sNjGKsaWK/baDRdcM4gpeuHWjpKI1PQjaqnn63y0IMl3qjrGqRrgzHg+OFpHD+8Dx7UbcC10bZaaFt1MJIbPUGgH2l8dhdP75xzCCEgNA1MCK+F2yW02i6ajoRRjuo4CGFANypgXIBIqsLKwOQk/XSc4ziwLAuW1Ua77V3btgNXSpCkznkajPGBXracM3AuoOsChmGgVDJhmgZ0wwi+i04qkkgOHZiHV07Xd7G1Wh31eh2WZcFxnCAG7TyuCY5gjvJQmARJCavVhtVqYH3Ny8PruoZSqYSRahWlcnmoR1MMJaBd18X8/AJarRbIH2DfGWI/3AzKjmxwNJyxbQft9jrW12sYGRnBzp1TCtCD5J2llGi3rWCgfef+7TA0J+1s1ZFwaLfbwSJXgMZgMPB0Xcf+/fuxurqGRqMBx3GCnTzr6VYZRoJO53sIBCs5g2EYqFYrGBsbA+d8aBf3UIYcRARN07Bz5xRcdwLtdhuWZaHVsmDbNlzX9WeAU0qDLcuZuvWrmu6V/RmRMliUcw5d12EYOkzThGmaMPyNobcZVDH0wHooxhjK5RLK5XJw2nUcB47j+tcOXNe73QF6B+xEKa1MOaf2jbzX4t3s3hlGCBG5aJrmX7y/hRDdzIb/WVzXHdpQY1vloaUkEMngx/S8l5G4ALwf3ktpdcDdue26XbCHQd/hT4T/LgJQ7+2wCFg599KHXgqOZ17C/ZJJnru3YDLsYN5WMga9PzqFyPfh37mT5gpYgJkFkDh4+zmdx5sKsl+PIr2H1LMQgW2AVwXoIrFqenz6y237j+nRRXgb/QFUgdkHNG0hBX/CthH4KUb1Vt9C/4DeEgT/EO1B8KFgMSrbLEAvrm2ygr8h4foE/6X6xgj+ypQFgB4pbT7Bvy48gv+oySAFU4BWtnFAm/omA1owNJnXhGFoDMQUoJXdyaZwkwn+DNtOfk0ZlC6HMmUK0MoUoJUpU4BWpkwBWpkyBWhlyhSglSlAK1OmAK1MmQK0MmUK0MqUKUAr2w6mbTViW0fNX5mygST4w5Agn+C/UJOAIvgruxNAT1T5pgKaaxxrPsF/vMIhHa4ArewOxmNvck8h490wQ3BP2liFHMoGtuubFRwCrEwZVJZDmQK0MmUK0MqUKUArU6YArUyZArQyBWhlyhSglSlTgFamTAFamTIFaGUK0MqUKUArU4ZNI/ivu9hUgr/u+gR/wkLNBdmu4kMr2zigp0bFJhP8BVY1BpIMEyMC0hEK0Mo2bP8fpOTsZCehvq4AAAAASUVORK5CYII=";
+let brandLogo = null;
+const $ = (s, r=document) => r.querySelector(s);
+const $$ = (s, r=document) => Array.from(r.querySelectorAll(s));
+const nf1 = new Intl.NumberFormat('el-GR',{maximumFractionDigits:1, minimumFractionDigits:1});
+const nf0 = new Intl.NumberFormat('el-GR',{maximumFractionDigits:0});
+const fmtN = (v, d=0) => d ? nf1.format(v) : nf0.format(v);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ---------- Εικονίδια (Feather, όπως στην εφαρμογή) ---------- */
+const P = {
+  home:'<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>',
+  book:'<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>',
+  award:'<circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/>',
+  msg:'<path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>',
+  menu:'<line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/>',
+  cal:'<rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>',
+  check:'<polyline points="20 6 9 17 4 12"/>',
+  bell:'<path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>',
+  users:'<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+  userplus:'<path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/>',
+  clock:'<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
+  right:'<polyline points="9 18 15 12 9 6"/>',
+  left:'<polyline points="15 18 9 12 15 6"/>',
+  shield:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+  wifioff:'<line x1="1" y1="1" x2="23" y2="23"/><path d="M16.72 11.06A10.94 10.94 0 0 1 19 12.55"/><path d="M5 12.55a10.94 10.94 0 0 1 5.17-2.39"/><path d="M10.71 5.05A16 16 0 0 1 22.58 9"/><path d="M1.42 9a15.91 15.91 0 0 1 4.7-2.88"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/>',
+  download:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>',
+  lock:'<rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+  activity:'<polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>',
+  file:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>',
+  card:'<rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/>',
+  send:'<line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>',
+  grid:'<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>',
+  trend:'<polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/>',
+  camera:'<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>',
+  alert:'<circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>',
+  edit:'<path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>',
+  target:'<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
+  history:'<polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/>',
+  monitor:'<rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/>',
+  phone:'<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/>',
+  layers:'<polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/>',
+  upload:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>',
+  euro:'<path d="M18 7a7 7 0 1 0 0 10"/><line x1="4" y1="10.5" x2="14" y2="10.5"/><line x1="4" y1="13.5" x2="13" y2="13.5"/>',
+  refresh:'<polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>',
+  printer:'<polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/>',
+  smartphone:'<rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/>'
+};
+const ic = (n, s=20, w=2) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n]||''}</svg>`;
+
+/* ---------- Κινητό ---------- */
+const TABS = {
+  student:[['home','Αρχική'],['book','Μαθήματα'],['award','Βαθμοί'],['msg','Μηνύματα'],['menu','Άλλα']],
+  parent:[['home','Αρχική'],['book','Μαθήματα'],['award','Βαθμοί'],['msg','Μηνύματα'],['menu','Άλλα']],
+  teacher:[['home','Αρχική'],['users','Τάξεις'],['msg','Μηνύματα'],['menu','Άλλα']],
+  admin:[['home','Αρχική'],['users','Χρήστες'],['grid','Τμήματα'],['bell','Ανακοιν.'],['menu','Άλλα']]
+};
+function phone(el, {role, tab=0, body, foot}){
+  const tabs = foot ? '' : `<nav class="tabbar">${TABS[role].map(([i,l],k)=>`<span class="${k===tab?'on':''}">${ic(i,20,k===tab?2.4:1.8)}${l}</span>`).join('')}</nav>`;
+  const keepNotif = el.querySelector('.notif');
+  const scrollTop = el.querySelector('.app') ? el.querySelector('.app').scrollTop : 0;
+  el.innerHTML = `<div class="screen"><div class="island"></div>
+    <div class="sbar"><span>17:42</span><span class="r"><svg width="17" height="11" viewBox="0 0 17 11" aria-hidden="true"><rect x="0" y="7" width="3" height="4" rx="1" fill="currentColor"/><rect x="4.5" y="5" width="3" height="6" rx="1" fill="currentColor"/><rect x="9" y="2.5" width="3" height="8.5" rx="1" fill="currentColor"/><rect x="13.5" y="0" width="3" height="11" rx="1" fill="currentColor"/></svg><span class="bat"></span></span></div>
+    <div class="app scroll">${body}</div>${foot?`<div class="a-foot">${foot}</div>`:''}${tabs}</div>`;
+  el.querySelector('.app').scrollTop = scrollTop;
+  if (keepNotif) el.querySelector('.screen').appendChild(keepNotif);
+}
+function notify(el, title, text){
+  let n = el.querySelector('.notif');
+  if (n) n.remove();
+  n = document.createElement('div');
+  n.className = 'notif'; n.setAttribute('role','status');
+  n.innerHTML = `<img src="${LOGO}" alt=""><div class="h"><span>efront</span><span>τώρα</span></div><div class="b"><b>${esc(title)}</b>${esc(text)}</div>`;
+  el.querySelector('.screen').appendChild(n);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>n.classList.add('show')));
+  clearTimeout(n._t);
+  n._t = setTimeout(()=>{ n.classList.remove('show'); setTimeout(()=>n.remove(), 500); }, 5200);
+  const r = el.getBoundingClientRect();
+  if (r.top < 60 || r.bottom > window.innerHeight) el.scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block:'center'});
+}
+const badge = (t, k='info') => `<span class="badge ${k}">${t}</span>`;
+const back = t => `<div class="a-back">${ic('left',22,2.4)}<span class="a-title">${t}</span></div>`;
+const gc = v => `<span class="gc ${v<10?'low':''}">${String(v).replace('.',',')}</span>`;
+
+/* ---------- Hero: αρχική μαθητή ---------- */
+phone($('#heroPhone'), {role:'student', tab:0, body:`
+  <div><div class="a-title">Καλησπέρα, Ελένη</div><div class="a-sub">Πέμπτη 5 Νοεμβρίου</div></div>
+  <div class="a-sec">Σήμερα</div>
+  <div class="a-card">
+    <div class="a-row"><div class="grow"><div class="t">Άλγεβρα</div><div class="s">17:00 · Αίθουσα 2</div></div>${badge('Σε 20′','info')}</div>
+    <div class="a-row"><div class="grow"><div class="t">Φυσική</div><div class="s">19:00 · Αίθουσα 1</div></div>${badge('19:00','neutral')}</div>
+  </div>
+  <div class="a-sec">Εκκρεμότητες <a>Όλες (5) ›</a></div>
+  <div class="a-card">
+    <div class="a-row"><div class="grow"><div class="t">Ασκήσεις 1–12, σελ. 84</div><div class="s">Άλγεβρα</div></div>${badge('Αύριο','urgent')}</div>
+    <div class="a-row"><div class="grow"><div class="t">Έκθεση: επιχειρήματα</div><div class="s">Νεοελληνική Γλώσσα</div></div>${badge('Δευ 9/11','info')}</div>
+    <div class="a-row"><div class="grow"><div class="t">Διαγώνισμα Φυσικής</div><div class="s">Κεφ. 2 και 3</div></div>${badge('Τρί 10/11','info')}</div>
+  </div>
+  <div class="sticky-note"><b>Ανακοίνωση</b>Την Τρίτη 17/11 δεν έχουμε μάθημα λόγω Πολυτεχνείου.</div>
+  <div class="a-sec">Βαθμοί</div>
+  <div class="a-card"><div class="a-row">${gc(17.5)}<div class="grow"><div class="t">Φυσική</div><div class="s">Τεστ κεφ. 1 · 22/10</div></div></div></div>
+`});
+
+/* =====================================================================
+   ΖΩΝΤΑΝΟ DEMO
+   ===================================================================== */
+const L = $('#phoneL'), R = $('#phoneR');
+const STUDENTS = [
+  {n:'Γιώργος Παππάς', gen:'του Γιώργου', p:'κ. Παππά', g:'Γιώργος'},
+  {n:'Ελένη Κωστάκη', gen:'της Ελένης', p:'κα Κωστάκη', g:'Ελένη'},
+  {n:'Νίκος Δημητρίου', gen:'του Νίκου', p:'κα Δημητρίου', g:'Νίκος'},
+  {n:'Άννα Σταύρου', gen:'της Άννας', p:'κ. Σταύρου', g:'Άννα'},
+  {n:'Κώστας Λαμπρόπουλος', gen:'του Κώστα', p:'κα Λαμπροπούλου', g:'Κώστας'},
+  {n:'Δάφνη Ρήγα', gen:'της Δάφνης', p:'κ. Ρήγα', g:'Δάφνη'}
+];
+let scn = 'att';
+const st = {};
+const SCN = {};
+
+function setSteps(list, doneCount){
+  $('#scnSteps').innerHTML = list.map((s,i)=>`<li class="${i<doneCount?'done':''}">${s}</li>`).join('');
+}
+function setCompare(b, bd, a, ad){
+  $('#cmpBefore').textContent = b; $('#cmpBeforeD').textContent = bd;
+  $('#cmpAfter').textContent = a; $('#cmpAfterD').textContent = ad;
+}
+
+/* --- 1. Παρουσίες --- */
+SCN.att = {
+  title:'Λήψη παρουσιών', who:['Καθηγητής','Γονέας'],
+  reset(){ st.att = {marks:STUDENTS.map(()=>'P'), notify:true, saved:false, child:2, notified:0}; },
+  steps(){ const s = st.att; const marked = s.marks.some(m=>m!=='P'); return [['Πάτα «Α» (απών) ή «Κ» (καθυστέρηση) δίπλα σε έναν μαθητή', marked||s.saved],['Πάτα «Αποθήκευση»', s.saved],['Ο γονιός ειδοποιείται αμέσως στο κινητό του', s.saved && s.notified>0]]; },
+  compare(){ setCompare('≈ 15 λεπτά','Παρουσιολόγιο στο χαρτί, μετά στο Excel, μετά τηλέφωνο σε κάθε γονιό απόντα.','≈ 1 λεπτό','Π/Α/Κ και αποθήκευση. Οι γονείς ειδοποιούνται μόνοι τους, ακόμα και χωρίς ίντερνετ στην τάξη.'); },
+  render(){
+    const s = st.att;
+    const c = {P:0,A:0,K:0}; s.marks.forEach(m=>c[m]++);
+    phone(L, {role:'teacher', body:`
+      ${back('Λήψη παρουσιών')}
+      <div class="a-sub">Β΄ Λυκείου · Άλγεβρα · Πέμ 17:00</div>
+      <div class="counts">${badge('Παρόντες '+c.P,'info')}${badge('Απόντες '+c.A, c.A?'urgent':'neutral')}${badge('Καθυστερήσεις '+c.K,'neutral')}</div>
+      <div class="a-card">${STUDENTS.map((x,i)=>`<div class="a-row"><div class="grow"><div class="t">${x.n}</div></div>
+        <div class="seg" role="group" aria-label="${x.n}">${['P','A','K'].map(k=>`<button type="button" data-att="${i}" data-v="${k}" class="${k} ${s.marks[i]===k?'on':''}" aria-pressed="${s.marks[i]===k}">${{P:'Π',A:'Α',K:'Κ'}[k]}</button>`).join('')}</div></div>`).join('')}</div>
+      ${s.saved ? `<div class="a-card"><div class="a-row">${ic('check',18,2.6)}<div class="grow"><div class="t">Αποθηκεύτηκε</div><div class="s">${s.notified?`Ειδοποιήθηκαν ${s.notified} ${s.notified===1?'γονέας':'γονείς'}.`:'Όλοι παρόντες. Καμία ειδοποίηση.'}</div></div></div></div>`:''}`,
+      foot:`<label class="chk"><input type="checkbox" id="attNotify" ${s.notify?'checked':''}> Ειδοποίηση γονέων απόντων και καθυστερήσεων</label>
+            <button class="a-btn" type="button" id="attSave" ${s.saved?'disabled':''}>${s.saved?'Αποθηκεύτηκε':'Αποθήκευση'}</button>`});
+    const ch = STUDENTS[s.child];
+    const m = s.saved ? s.marks[s.child] : null;
+    const stTxt = !s.saved ? badge('Σε εξέλιξη','info') : m==='A' ? badge('Απών','urgent') : m==='K' ? badge('Καθυστέρηση','neutral') : badge('Παρών','ok');
+    $('#whoR').textContent = 'Γονέας · ' + ch.g;
+    phone(R, {role:'parent', tab:0, body:`
+      <div><div class="a-title">Καλησπέρα, ${ch.p}</div><div class="a-sub">Πέμπτη 5 Νοεμβρίου</div></div>
+      <div class="pills"><button class="on" type="button">${ch.g}</button></div>
+      <div class="a-sec">Σήμερα</div>
+      <div class="a-card"><div class="a-row"><div class="grow"><div class="t">Άλγεβρα</div><div class="s">17:00 · Αίθουσα 2</div></div>${stTxt}</div></div>
+      <div class="a-sec">Η εβδομάδα ${ch.gen}</div>
+      <div class="a-card">
+        <div class="a-row ${s.saved&&m!=='P'?'flash':''}"><div class="grow"><div class="t">Παρουσίες</div><div class="s">${s.saved&&m==='A'?'1 απουσία αυτή την εβδομάδα':s.saved&&m==='K'?'1 καθυστέρηση αυτή την εβδομάδα':'Χωρίς απουσίες'}</div></div>${s.saved&&m==='A'?badge('1','urgent'):badge('Όλες','ok')}</div>
+        <div class="a-row"><div class="grow"><div class="t">Βαθμοί</div><div class="s">Τελευταίος: Φυσική 16</div></div>${gc(16)}</div>
+        <div class="a-row"><div class="grow"><div class="t">Εργασίες</div><div class="s">2 για αυτή την εβδομάδα</div></div>${badge('Αύριο','urgent')}</div>
+      </div>`});
+  },
+  bind(){
+    L.onclick = e => {
+      const b = e.target.closest('[data-att]');
+      if (b){ const s = st.att; if (s.saved){ s.saved=false; s.notified=0; } s.marks[+b.dataset.att] = b.dataset.v; const f = s.marks.findIndex(m=>m!=='P'); s.child = f>=0 ? f : 2; renderScn(); return; }
+      if (e.target.closest('#attSave')){
+        const s = st.att; s.notify = $('#attNotify').checked; s.saved = true;
+        const hit = s.marks.map((m,i)=>[m,i]).filter(([m])=>m!=='P');
+        s.notified = s.notify ? hit.length : 0;
+        renderScn();
+        if (s.notified){ const [m,i] = hit[0]; const x = STUDENTS[i]; s.child = i; renderScn();
+          notify(R, m==='A'?'Απουσία από μάθημα':'Καθυστέρηση', m==='A' ? `${x.g==='Άννα'||x.g==='Ελένη'||x.g==='Δάφνη'?'Η':'Ο'} ${x.g} σημειώθηκε ${['Άννα','Ελένη','Δάφνη'].includes(x.g)?'απούσα':'απών'} στην Άλγεβρα (17:00).` : `${x.g==='Άννα'||x.g==='Ελένη'||x.g==='Δάφνη'?'Η':'Ο'} ${x.g} έφτασε με καθυστέρηση στην Άλγεβρα (17:00).`); }
+      }
+    };
+    L.onchange = e => { if (e.target.id==='attNotify') st.att.notify = e.target.checked; };
+    R.onclick = null;
+    L.oninput = null;
+  }
+};
+
+/* --- 2. Βαθμοί --- */
+SCN.grades = {
+  title:'Βαθμοί διαγωνίσματος', who:['Καθηγητής','Μαθήτρια · Ελένη'],
+  reset(){ st.grades = {vals:['15','18','12,5','9','16','19,5'], published:false, err:''}; },
+  steps(){ const s=st.grades; return [['Οι βαθμοί είναι πρόχειροι όσο τους γράφεις. Άλλαξε όποιον θέλεις.', true],['Πάτα «Δημοσίευση»', s.published],['Η Ελένη και ο γονιός της τον βλέπουν αμέσως, με νέο μέσο όρο', s.published]]; },
+  compare(){ setCompare('≈ 2 λεπτά / μαθητή','Βαθμός στο τετράδιο, πέρασμα στο Excel, απάντηση στον γονιό που ρωτάει «πώς πήγε;».','≈ 30 δευτ.','Γράφεις τον βαθμό μία φορά. Μαθητής και γονιός ειδοποιούνται μόλις δημοσιεύσεις.'); },
+  render(){
+    const s = st.grades;
+    phone(L, {role:'teacher', body:`
+      ${back('Βαθμοί')}
+      <div class="a-sub">Β΄ Λυκείου · Διαγώνισμα Άλγεβρας · 5/11</div>
+      <div>${s.published?badge('Δημοσιεύτηκε','ok'):badge('Πρόχειρο · δεν το βλέπουν ακόμα','neutral')}</div>
+      <div class="a-card">${STUDENTS.map((x,i)=>`<div class="a-row"><div class="grow"><div class="t">${x.n}</div></div><input class="g-in" inputmode="decimal" aria-label="Βαθμός ${x.n}" data-g="${i}" value="${esc(s.vals[i])}"></div>`).join('')}</div>
+      ${s.published?`<div class="a-sub">Άλλαξε έναν βαθμό: η Ελένη βλέπει την αλλαγή αμέσως.</div>`:''}
+      ${s.err?`<div class="a-sub" style="color:var(--a-red);font-weight:700">${s.err}</div>`:''}`,
+      foot:`<button class="a-btn" type="button" id="grPub" ${s.published?'disabled':''}>${s.published?'Δημοσιεύτηκε':'Δημοσίευση'}</button>`});
+    this.renderR();
+  },
+  renderR(){
+    const s = st.grades; const fl = s.live ? '' : 'flash';
+    const base = [16, 17.5, 15];
+    const mine = parseG(s.vals[1]);
+    const all = s.published && mine!=null ? base.concat([mine]) : base;
+    const avg = all.reduce((a,b)=>a+b,0)/all.length;
+    const prevAvg = base.reduce((a,b)=>a+b,0)/base.length;
+    const diff = avg - prevAvg;
+    const alg = s.published && mine!=null ? [14, 16, mine] : [14, 16];
+    phone(R, {role:'student', tab:2, body:`
+      <div class="a-title">Βαθμοί</div>
+      <div class="a-card" style="padding:12px 12px 10px">
+        <div class="a-sub">Μέσος όρος</div>
+        <div style="display:flex;align-items:baseline;gap:10px"><span class="big-a ${s.published?fl:''}">${nf1.format(avg)}</span>${s.published&&Math.abs(diff)>=.05?`<span class="badge ${diff>0?'ok':'urgent'}">${diff>0?'▲':'▼'} ${nf1.format(Math.abs(diff))}</span>`:''}</div>
+        ${spark(alg)}
+        <div class="a-sub">Άλγεβρα: η πορεία σου</div>
+      </div>
+      <div class="a-sec">Τελευταίοι βαθμοί</div>
+      <div class="a-card">
+        ${s.published&&mine!=null?`<div class="a-row ${fl}">${gc(mine)}<div class="grow"><div class="t">Άλγεβρα</div><div class="s">Διαγώνισμα · σήμερα</div></div>${badge('Νέο','info')}</div>`:''}
+        <div class="a-row">${gc(17.5)}<div class="grow"><div class="t">Φυσική</div><div class="s">Τεστ κεφ. 1 · 22/10</div></div></div>
+        <div class="a-row">${gc(16)}<div class="grow"><div class="t">Άλγεβρα</div><div class="s">Τεστ · 15/10</div></div></div>
+        <div class="a-row">${gc(15)}<div class="grow"><div class="t">Έκθεση</div><div class="s">Εργασία · 8/10</div></div></div>
+      </div>`});
+  },
+  bind(){
+    L.oninput = e => { const i = e.target.dataset.g; if (i==null) return; const s = st.grades; s.vals[+i] = e.target.value;
+      if (s.published && parseG(e.target.value)!=null){ s.live = true; SCN.grades.renderR(); } };
+    L.onchange = null;
+    L.onclick = e => {
+      if (!e.target.closest('#grPub')) return;
+      const s = st.grades;
+      const bad = s.vals.findIndex(v => parseG(v)==null);
+      if (bad>=0){ s.err = `Ο βαθμός του/της ${STUDENTS[bad].g} πρέπει να είναι από 0 έως 20.`; renderScn(); return; }
+      s.err=''; s.published = true; s.live = false; renderScn();
+      notify(R, 'Νέος βαθμός στην Άλγεβρα', `Πήρες ${String(parseG(s.vals[1])).replace('.',',')} στο διαγώνισμα. Δες τον στους Βαθμούς.`);
+    };
+    R.onclick = null;
+  }
+};
+function parseG(v){ const n = parseFloat(String(v).replace(',','.')); return (isFinite(n) && n>=0 && n<=20) ? n : null; }
+function spark(vals){
+  const w=210,h=54,p=8; const mn=Math.min(...vals,10), mx=20;
+  const x=i=>p+i*(w-2*p)/Math.max(1,vals.length-1), y=v=>h-p-(v-mn)/(mx-mn)*(h-2*p);
+  const pts = vals.map((v,i)=>`${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
+  return `<svg viewBox="0 0 ${w} ${h}" width="100%" height="${h}" aria-label="Πορεία βαθμών Άλγεβρας"><line x1="${p}" x2="${w-p}" y1="${y(10)}" y2="${y(10)}" stroke="#EBB4B4" stroke-dasharray="3 3"/>
+    <polyline points="${pts}" fill="none" stroke="#1D3E8A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+    ${vals.map((v,i)=>`<circle cx="${x(i)}" cy="${y(v)}" r="${i===vals.length-1?4.5:3}" fill="${i===vals.length-1?'#1D3E8A':'#FFFFFF'}" stroke="#1D3E8A" stroke-width="2"/>`).join('')}</svg>`;
+}
+
+/* --- 3. Ακύρωση μαθήματος --- */
+const LESSONS = [
+  {id:0, t:'16:00', c:'Α΄ Λυκείου', r:'Αίθουσα 1', st:{n:'Άρης', p:'Ο Άρης'}},
+  {id:1, t:'18:00', c:'Γ΄ Λυκείου', r:'Αίθουσα 1', st:{n:'Δάφνη', p:'Η Δάφνη'}},
+  {id:2, t:'20:00', c:'Β΄ Λυκείου', r:'Αίθουσα 3', st:{n:'Ελένη', p:'Η Ελένη'}}
+];
+SCN.cancel = {
+  title:'Ακύρωση και αναπλήρωση', who:['Καθηγητής Φυσικής','Μαθήτρια'],
+  reset(){ clearTimeout(st.cancel && st.cancel.t1); clearTimeout(st.cancel && st.cancel.t2);
+    st.cancel = {open:1, cancelled:null, slot:0, sent:false, can:0, cannot:0, mine:null, note:''}; },
+  steps(){ const s=st.cancel; return [['Πάτα «Αλλαγή» σε ένα μάθημα και μετά «Ακύρωση»', s.cancelled!=null],['Διάλεξε ώρα αναπλήρωσης και στείλε την πρόταση', s.sent],['Η μαθήτρια απαντά «Μπορώ» δεξιά και το βλέπεις αμέσως αριστερά', s.mine!=null]]; },
+  compare(){ setCompare('≈ 20 λεπτά','Τηλέφωνα ή Viber σε κάθε οικογένεια για την ακύρωση, και μετά ξανά για να βρεθεί νέα ώρα.','≈ 1 λεπτό','Ακύρωση με ένα πάτημα. Όλοι ειδοποιούνται, απαντούν «Μπορώ / Δεν μπορώ» και βλέπεις τις απαντήσεις.'); },
+  render(){
+    const s = st.cancel;
+    const SL = ['Σάβ 7/11 · 11:00','Δευ 9/11 · 20:00'];
+    phone(L, {role:'teacher', tab:0, body:`
+      <div><div class="a-title">Πρόγραμμα</div><div class="a-sub">Πέμπτη 5 Νοεμβρίου</div></div>
+      <div class="a-card">${LESSONS.map(l=>{
+        const x = s.cancelled===l.id;
+        return `<div class="a-row ${x?'strike':''}"><div class="grow"><div class="t">Φυσική · ${l.c}</div><div class="s">${l.t} · ${l.r}</div></div>${x?badge('Ακυρώθηκε','urgent'):`<button class="a-btn sec sm" type="button" data-open="${l.id}" ${s.cancelled!=null?'disabled':''}>Αλλαγή</button>`}</div>
+        ${s.open===l.id && s.cancelled==null ? `<div class="opts"><button class="a-btn sm" type="button" data-cancel="${l.id}" style="background:var(--a-red)">Ακύρωση</button><button class="a-btn sec sm" type="button" data-other>Μετάθεση</button><button class="a-btn sec sm" type="button" data-other>Αντικαταστάτης</button></div>${s.note?`<div class="opts a-sub" style="padding-top:0">${s.note}</div>`:''}`:''}`;}).join('')}</div>
+      ${s.cancelled!=null ? `<div class="a-sec">Πρόταση αναπλήρωσης</div>
+        <div class="a-card" style="padding:10px;display:grid;gap:8px">
+          ${s.sent ? `<div class="t" style="font-weight:800">${SL[s.slot]}</div>
+              <div class="counts">${badge('Μπορώ '+s.can,'ok')}${badge('Δεν μπορώ '+s.cannot,'urgent')}${badge('Αναμονή '+(7-s.can-s.cannot),'neutral')}</div>
+              <div class="a-sub">7 μαθητές στο τμήμα</div>`
+          : `<div class="pills">${SL.map((x,i)=>`<button type="button" data-slot="${i}" class="${s.slot===i?'on':''}">${x}</button>`).join('')}</div>
+             <button class="a-btn sm" type="button" id="cnSend" style="width:100%">${ic('send',14,2.4)} Αποστολή πρότασης</button>`}
+        </div>` : ''}`});
+    const l = LESSONS[s.open==null?1:s.open];
+    const cl = s.cancelled!=null ? LESSONS[s.cancelled] : l;
+    $('#whoR').textContent = 'Μαθήτρια · ' + cl.c;
+    phone(R, {role:'student', tab:0, body:`
+      <div><div class="a-title">Καλησπέρα, ${cl.st.n}</div><div class="a-sub">Πέμπτη 5 Νοεμβρίου</div></div>
+      <div class="a-sec">Σήμερα</div>
+      <div class="a-card"><div class="a-row ${s.cancelled!=null?'strike':''}"><div class="grow"><div class="t">Φυσική</div><div class="s">${cl.t} · ${cl.r}</div></div>${s.cancelled!=null?badge('Ακυρώθηκε','urgent'):badge(cl.t,'info')}</div></div>
+      ${s.sent ? `<div class="a-sec">Αναπλήρωση</div>
+        <div class="a-card ${s.mine==null?'flash':''}" style="padding:10px;display:grid;gap:8px">
+          <div><div class="t" style="font-weight:800">Φυσική · ${SL[s.slot]}</div><div class="a-sub">Μπορείς να έρθεις;</div></div>
+          ${s.mine==null ? `<div style="display:flex;gap:6px"><button class="a-btn sm" type="button" data-reply="1" style="flex:1">Μπορώ</button><button class="a-btn sec sm" type="button" data-reply="0" style="flex:1">Δεν μπορώ</button></div>`
+            : `<div>${s.mine?badge('Απάντησες: Μπορώ','ok'):badge('Απάντησες: Δεν μπορώ','urgent')}</div>`}
+        </div>`:''}
+      <div class="a-sec">Αύριο</div>
+      <div class="a-card"><div class="a-row"><div class="grow"><div class="t">Χημεία</div><div class="s">17:00 · Αίθουσα 2</div></div>${badge('Παρ 6/11','neutral')}</div></div>`});
+  },
+  bind(){
+    L.oninput = null; L.onchange = null;
+    L.onclick = e => {
+      const s = st.cancel; let b;
+      if ((b = e.target.closest('[data-open]'))){ s.open = +b.dataset.open; s.note=''; renderScn(); return; }
+      if (e.target.closest('[data-other]')){ s.note = 'Δουλεύει κι αυτό στην εφαρμογή. Στο demo δοκίμασε την «Ακύρωση».'; renderScn(); return; }
+      if ((b = e.target.closest('[data-cancel]'))){ s.cancelled = +b.dataset.cancel; renderScn(); const l = LESSONS[s.cancelled];
+        notify(R, 'Ακύρωση μαθήματος', `Η Φυσική σήμερα στις ${l.t} ακυρώθηκε. Θα σου προταθεί ώρα αναπλήρωσης.`); return; }
+      if ((b = e.target.closest('[data-slot]'))){ s.slot = +b.dataset.slot; renderScn(); return; }
+      if (e.target.closest('#cnSend')){ s.sent = true; renderScn();
+        notify(R, 'Πρόταση αναπλήρωσης', `Φυσική ${['Σάβ 7/11 στις 11:00','Δευ 9/11 στις 20:00'][s.slot]}. Μπορείς;`);
+        s.t1 = setTimeout(()=>{ if(scn==='cancel'&&st.cancel===s){ s.can++; renderScn(); } }, 1800);
+        s.t2 = setTimeout(()=>{ if(scn==='cancel'&&st.cancel===s){ s.can++; s.cannot++; renderScn(); } }, 3600);
+      }
+    };
+    R.onclick = e => {
+      const b = e.target.closest('[data-reply]'); if (!b) return;
+      const s = st.cancel; s.mine = b.dataset.reply==='1'; if (s.mine) s.can++; else s.cannot++; renderScn();
+    };
+  }
+};
+
+/* --- 4. Ανακοίνωση --- */
+const AUD = [['all','Όλοι',126,true],['parents','Γονείς',70,true],['students','Μαθητές',50,false],['teachers','Καθηγητές',6,false],['class','Τμήμα Β΄ Λυκ.',8,true]];
+SCN.ann = {
+  title:'Ανακοίνωση σε όλους', who:['Γραμματεία','Γονέας'],
+  reset(){ st.ann = {aud:'all', later:false, text:'Την Τρίτη 17/11 το φροντιστήριο θα μείνει κλειστό λόγω της επετείου του Πολυτεχνείου. Τα μαθήματα θα αναπληρωθούν.', sent:false, sched:false}; },
+  steps(){ const s=st.ann; return [['Γράψε το κείμενο και διάλεξε σε ποιους πάει', true],['Πάτα «Αποστολή» (ή όρισε να σταλεί αργότερα)', s.sent||s.sched],['Εμφανίζεται ως κίτρινο χαρτάκι στην αρχική τους, με ειδοποίηση', s.sent]]; },
+  compare(){ setCompare('≈ 20 λεπτά','Μηνύματα σε groups, και τηλέφωνα σε όσους δεν τα είδαν ή δεν είναι στο group.','≈ 3 λεπτά','Μία ανακοίνωση, στοχευμένη σε ρόλο ή τμήμα. Μένει καρφιτσωμένη στην αρχική τους.'); },
+  render(){
+    const s = st.ann; const a = AUD.find(x=>x[0]===s.aud);
+    phone(L, {role:'admin', tab:3, body:`
+      ${back('Νέα ανακοίνωση')}
+      <div class="a-sec">Προς</div>
+      <div class="pills">${AUD.map(x=>`<button type="button" data-aud="${x[0]}" class="${s.aud===x[0]?'on':''}" ${s.sent||s.sched?'disabled':''}>${x[1]}</button>`).join('')}</div>
+      <div class="a-sub">Θα τη δουν ${a[2]} άτομα.</div>
+      <div class="a-sec">Κείμενο</div>
+      <textarea class="a-ta" id="annText" aria-label="Κείμενο ανακοίνωσης" ${s.sent||s.sched?'disabled':''}>${esc(s.text)}</textarea>
+      <label class="chk"><input type="checkbox" id="annLater" ${s.later?'checked':''} ${s.sent||s.sched?'disabled':''}> Αποστολή αργότερα</label>
+      ${s.later&&!s.sent?`<div class="a-card"><div class="a-row">${ic('clock',16)}<div class="grow"><div class="t">Δευ 16/11 · 09:00</div><div class="s">${s.sched?'Προγραμματίστηκε. Μπορείς να τη διαγράψεις πριν σταλεί.':'Ώρα αποστολής'}</div></div></div></div>`:''}
+      ${s.sent?`<div class="a-card"><div class="a-row">${ic('check',18,2.6)}<div class="grow"><div class="t">Στάλθηκε σε ${a[2]} άτομα</div><div class="s">${a[1]}</div></div></div></div>`:''}`,
+      foot: s.sched ? `<button class="a-btn sec" type="button" id="annNow">Στείλε τη τώρα για το demo</button>`
+                    : `<button class="a-btn" type="button" id="annSend" ${s.sent?'disabled':''}>${s.sent?'Στάλθηκε':s.later?'Προγραμματισμός':'Αποστολή'}</button>`});
+    const got = s.sent && a[3];
+    phone(R, {role:'parent', tab:0, body:`
+      <div><div class="a-title">Καλησπέρα, κα Κωστάκη</div><div class="a-sub">Πέμπτη 5 Νοεμβρίου</div></div>
+      <div class="pills"><button class="on" type="button">Ελένη</button></div>
+      ${got?`<div class="sticky-note" style="margin:4px 2px"><b>Ανακοίνωση · σήμερα</b>${esc(s.text)}</div>`:''}
+      <div class="a-sec">Η εβδομάδα της Ελένης</div>
+      <div class="a-card">
+        <div class="a-row"><div class="grow"><div class="t">Παρουσίες</div><div class="s">Χωρίς απουσίες</div></div>${badge('Όλες','ok')}</div>
+        <div class="a-row"><div class="grow"><div class="t">Επόμενο διαγώνισμα</div><div class="s">Φυσική · Τρί 10/11</div></div>${badge('σε 5 ημ.','info')}</div>
+      </div>
+      ${s.sent&&!a[3]?`<div class="a-sub">Η ανακοίνωση πήγε μόνο σε ${a[1].toLowerCase()}, οπότε ο γονιός δεν τη βλέπει.</div>`:''}`});
+  },
+  bind(){
+    L.oninput = e => { if (e.target.id==='annText') st.ann.text = e.target.value; };
+    L.onchange = e => { if (e.target.id==='annLater'){ st.ann.later = e.target.checked; renderScn(); } };
+    L.onclick = e => {
+      const s = st.ann; let b;
+      if ((b = e.target.closest('[data-aud]'))){ s.aud = b.dataset.aud; renderScn(); return; }
+      if (e.target.closest('#annSend')){ if (s.later){ s.sched = true; renderScn(); return; } send(); return; }
+      if (e.target.closest('#annNow')){ s.sched=false; send(); }
+      function send(){ s.sent = true; renderScn(); const a = AUD.find(x=>x[0]===s.aud);
+        if (a[3]) notify(R, 'Ανακοίνωση από το φροντιστήριο', s.text.length>90 ? s.text.slice(0,88)+'…' : s.text); }
+    };
+    R.onclick = null;
+  }
+};
+
+/* --- 5. Δίδακτρα --- */
+SCN.fees = {
+  title:'Δίδακτρα και υπενθυμίσεις', who:['Γραμματεία','Γονέας · Νίκος'],
+  reset(){ st.fees = {rows:[
+      {n:'Νίκος Δημητρίου', a:120, due:'Έληξε πριν 4 ημ.', k:'urgent', rem:false, paid:false, me:true},
+      {n:'Κώστας Λαμπρόπουλος', a:120, due:'Έληξε χθες', k:'urgent', rem:false, paid:false},
+      {n:'Άννα Σταύρου', a:95, due:'Λήγει αύριο', k:'info', rem:false, paid:false}]}; },
+  steps(){ const r=st.fees.rows[0]; return [['Δες με μια ματιά ποιος χρωστάει και από πότε', true],['Πάτα «Υπενθύμιση» στον Νίκο: ο γονιός ειδοποιείται χωρίς τηλέφωνο', r.rem],['Όταν πληρώσει, «Πληρωμή»: βγαίνει απόδειξη και ενημερώνεται αμέσως', r.paid]]; },
+  compare(){ setCompare('≈ 5 λεπτά / οφειλή','Λίστα στο τετράδιο, αμήχανο τηλέφωνο στον γονιό, απόδειξη με το χέρι.','≈ 30 δευτ.','Η λίστα φτιάχνεται μόνη της. Υπενθύμιση το πολύ κάθε 3 ημέρες, απόδειξη με αριθμό.'); },
+  render(){
+    const s = st.fees; const open = s.rows.filter(r=>!r.paid).reduce((a,r)=>a+r.a,0);
+    phone(L, {role:'admin', tab:0, body:`
+      ${back('Δίδακτρα')}
+      <div class="a-sub">Εκκρεμείς δόσεις · Νοέμβριος</div>
+      <div class="a-card" style="padding:10px 12px"><div class="a-sub">Εκκρεμούν</div><div class="big-a" style="font-size:32px">${fmtN(open)} €</div></div>
+      <div class="a-card">${s.rows.map((r,i)=>`<div class="a-row" style="flex-wrap:wrap"><div class="grow"><div class="t">${r.n}</div><div class="s">Δόση Νοεμβρίου · ${r.a} €</div></div>${r.paid?badge('Πληρώθηκε','ok'):badge(r.due,r.k)}
+        <div style="display:flex;gap:6px;width:100%;padding-top:6px">${r.paid?`<span class="a-sub">Απόδειξη ΑΠ-2026-0143</span>`:
+        `<button class="a-btn sec sm" type="button" data-rem="${i}" ${r.rem?'disabled':''}>${r.rem?'Ξανά σε 3 ημέρες':'Υπενθύμιση'}</button><button class="a-btn sm" type="button" data-pay="${i}">Πληρωμή</button>`}</div></div>`).join('')}</div>`});
+    const me = s.rows[0];
+    phone(R, {role:'parent', tab:4, body:`
+      ${back('Δίδακτρα')}
+      <div class="pills"><button class="on" type="button">Νίκος</button></div>
+      <div class="a-card" style="padding:10px 12px"><div class="a-sub">Υπόλοιπο</div><div class="big-a ${me.paid?'flash':''}" style="font-size:34px;${me.paid?'':'color:var(--a-red)'}">${me.paid?'0':'120'} €</div></div>
+      <div class="a-sec">Δόσεις 2026–27</div>
+      <div class="a-card">
+        <div class="a-row"><div class="grow"><div class="t">Σεπτέμβριος</div><div class="s">120 €</div></div>${badge('Εξοφλήθηκε','ok')}</div>
+        <div class="a-row"><div class="grow"><div class="t">Οκτώβριος</div><div class="s">120 €</div></div>${badge('Εξοφλήθηκε','ok')}</div>
+        <div class="a-row ${me.paid||me.rem?'flash':''}"><div class="grow"><div class="t">Νοέμβριος</div><div class="s">${me.paid?'Απόδειξη ΑΠ-2026-0143':'120 € · λήξη 1/11'}</div></div>${me.paid?badge('Εξοφλήθηκε','ok'):badge('Έληξε','urgent')}</div>
+        <div class="a-row"><div class="grow"><div class="t">Δεκέμβριος</div><div class="s">120 € · λήξη 1/12</div></div>${badge('Αργότερα','neutral')}</div>
+      </div>
+      <div class="a-sub">Η πληρωμή γίνεται στο φροντιστήριο.</div>`});
+  },
+  bind(){
+    L.oninput = null; L.onchange = null; R.onclick = null;
+    L.onclick = e => {
+      const s = st.fees; let b;
+      if ((b = e.target.closest('[data-rem]'))){ const r = s.rows[+b.dataset.rem]; r.rem = true; renderScn();
+        if (r.me) notify(R, 'Υπενθύμιση διδάκτρων', 'Η δόση Νοεμβρίου (120 €) για τον Νίκο έχει λήξει. Ευχαριστούμε!'); return; }
+      if ((b = e.target.closest('[data-pay]'))){ const r = s.rows[+b.dataset.pay]; r.paid = true; renderScn();
+        if (r.me) notify(R, 'Η πληρωμή καταχωρίστηκε', 'Δόση Νοεμβρίου 120 €. Απόδειξη ΑΠ-2026-0143.'); }
+    };
+  }
+};
+
+
+/* --- 6. Άφιξη με QR --- */
+const QR_STUDENT = `<svg viewBox="0 0 29 29" width="100%" height="100%" shape-rendering="crispEdges" role="img" aria-label="QR"><path fill="#fff" d="M0 0h29v29h-29z"/><path class="qrline" stroke="#1f2433" d="M0 0.5h7m1 0h1m4 0h1m1 0h1m3 0h2m1 0h7m-29 1h1m5 0h1m2 0h6m5 0h1m1 0h1m5 0h1m-29 1h1m1 0h3m1 0h1m1 0h3m3 0h4m1 0h1m2 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m1 0h1m1 0h2m1 0h2m1 0h1m1 0h3m1 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m3 0h3m2 0h1m2 0h1m3 0h1m1 0h3m1 0h1m-29 1h1m5 0h1m1 0h8m1 0h1m1 0h1m2 0h1m5 0h1m-29 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-21 1h3m3 0h2m1 0h1m2 0h1m-20 1h1m1 0h1m1 0h4m1 0h6m2 0h1m2 0h3m1 0h2m1 0h1m-29 1h1m1 0h4m1 0h1m1 0h1m2 0h2m1 0h1m1 0h2m1 0h3m4 0h2m-28 1h1m4 0h2m3 0h1m1 0h2m4 0h1m1 0h1m1 0h1m2 0h2m-28 1h4m1 0h1m2 0h2m3 0h1m1 0h1m2 0h4m1 0h1m2 0h1m-27 1h2m2 0h4m4 0h2m3 0h1m1 0h2m1 0h2m3 0h2m-29 1h1m1 0h1m2 0h1m1 0h1m1 0h2m1 0h1m4 0h1m1 0h2m4 0h1m1 0h1m-28 1h1m1 0h5m2 0h1m1 0h1m3 0h4m2 0h3m2 0h3m-26 1h1m1 0h1m1 0h2m1 0h2m2 0h2m1 0h2m2 0h2m1 0h1m2 0h1m-28 1h2m1 0h2m1 0h1m2 0h1m1 0h2m1 0h1m2 0h1m1 0h1m3 0h1m3 0h1m-27 1h1m1 0h1m5 0h2m1 0h1m1 0h2m1 0h1m2 0h1m1 0h1m4 0h2m-29 1h1m3 0h1m1 0h1m2 0h2m1 0h3m1 0h2m7 0h4m-26 1h1m1 0h1m2 0h1m1 0h3m1 0h4m3 0h1m1 0h3m-26 1h1m2 0h2m1 0h4m2 0h1m1 0h1m5 0h5m1 0h2m-20 1h5m4 0h1m2 0h1m3 0h2m1 0h2m-29 1h7m1 0h1m7 0h1m3 0h1m1 0h1m1 0h2m1 0h1m-28 1h1m5 0h1m1 0h1m2 0h6m1 0h1m1 0h1m3 0h1m1 0h3m-29 1h1m1 0h3m1 0h1m3 0h1m2 0h1m2 0h3m1 0h5m-25 1h1m1 0h3m1 0h1m1 0h3m1 0h7m3 0h5m1 0h1m-29 1h1m1 0h3m1 0h1m2 0h2m1 0h3m3 0h1m2 0h1m2 0h3m1 0h1m-29 1h1m5 0h1m1 0h3m3 0h8m2 0h2m1 0h1m-28 1h7m3 0h1m1 0h1m1 0h1m2 0h1m2 0h4m3 0h1"/></svg>`;
+SCN.qr = {
+  title:'Άφιξη και αποχώρηση με QR', who:['Καθηγητής στην είσοδο','Γονέας · Ελένη'], flow:'ειδοποίηση',
+  reset(){ clearTimeout(st.qr && st.qr.t); st.qr = {mode:'in', scanning:null, inside:{}, out:{}, manual:false}; },
+  steps(){ const s=st.qr; return [['Πάτα «Σάρωση» στην Ελένη: σαν να δείχνει το QR της στην είσοδο', !!s.inside[1]],['Ο γονιός ειδοποιείται ότι έφτασε, την ίδια στιγμή', !!s.inside[1]],['Γύρνα σε «Αποχώρηση» και σάρωσε ξανά όταν φεύγει', !!s.out[1]]]; },
+  compare(){ setCompare('≈ 3 λεπτά / τηλέφωνο','Ο γονιός παίρνει τηλέφωνο «έφτασε;» και η γραμματεία ψάχνει στις τάξεις.','0 λεπτά','Ο γονιός ειδοποιείται μόνος του. Το QR αλλάζει κάθε λίγα δευτερόλεπτα, οπότε δεν περνάει φωτογραφία του. Όποιος δεν έχει κινητό σημειώνεται με ένα πάτημα.'); },
+  render(){
+    const s = st.qr; const who=[1,2,5];
+    const times = {1:['16:52','19:55'],2:['16:55','19:56'],5:['16:58','19:57']};
+    phone(L, {role:'teacher', body:`
+      ${back('Σάρωση παρουσιών')}
+      <div class="a-sub">Β΄ Λυκείου · Άλγεβρα · 17:00</div>
+      <div class="pills"><button type="button" data-qm="in" class="${s.mode==='in'?'on':''}">Άφιξη</button><button type="button" data-qm="out" class="${s.mode==='out'?'on':''}">Αποχώρηση</button></div>
+      <div class="cam ${s.scanning!=null?'on':''} ${s.done?'done':''}"><div class="q">${QR_STUDENT}</div><div class="ok">${s.done||''}</div><span class="hint">${s.scanning!=null?'Σάρωση…':'Στόχευσε το QR του μαθητή'}</span></div>
+      <div class="a-card">${who.map(i=>{ const x=STUDENTS[i]; const st2 = s.mode==='in' ? s.inside[i] : s.out[i];
+        return `<div class="a-row"><div class="grow"><div class="t">${x.n}</div><div class="s">${s.inside[i]?'Ήρθε '+s.inside[i]:'Δεν έχει έρθει'}${s.out[i]?' · Έφυγε '+s.out[i]:''}</div></div>${st2?badge('✓','ok'):`<button class="a-btn sm" type="button" data-scan="${i}" ${s.scanning!=null||(s.mode==='out'&&!s.inside[i])?'disabled':''}>Σάρωση</button>`}</div>`;}).join('')}</div>
+      <div class="a-sub">Χωρίς κινητό; Ο μαθητής σημειώνεται από τη λίστα «Χωρίς QR».</div>`});
+    $('#whoR').textContent = 'Γονέας · Ελένη';
+    phone(R, {role:'parent', tab:0, body:`
+      <div><div class="a-title">Καλησπέρα, κα Κωστάκη</div><div class="a-sub">Πέμπτη 5 Νοεμβρίου</div></div>
+      <div class="pills"><button class="on" type="button">Ελένη</button></div>
+      <div class="a-sec">Σήμερα</div>
+      <div class="a-card">
+        <div class="a-row ${s.inside[1]?'flash':''}"><div class="grow"><div class="t">Άφιξη στο φροντιστήριο</div><div class="s">${s.inside[1]?s.inside[1]:'Δεν έχει φτάσει ακόμα'}</div></div>${s.inside[1]?badge('Έφτασε','ok'):badge('—','neutral')}</div>
+        <div class="a-row ${s.out[1]?'flash':''}"><div class="grow"><div class="t">Αποχώρηση</div><div class="s">${s.out[1]?s.out[1]:'—'}</div></div>${s.out[1]?badge('Έφυγε','info'):badge('—','neutral')}</div>
+        <div class="a-row"><div class="grow"><div class="t">Άλγεβρα</div><div class="s">17:00 · Αίθουσα 2</div></div>${badge('17:00','info')}</div>
+      </div>
+      <div class="a-sub">Οι ειδοποιήσεις άφιξης ανοίγουν και κλείνουν από το Προφίλ.</div>`});
+    this._times = times;
+  },
+  bind(){
+    L.oninput = null; L.onchange = null; R.onclick = null;
+    L.onclick = e => {
+      const s = st.qr; let b;
+      if ((b = e.target.closest('[data-qm]'))){ s.mode = b.dataset.qm; s.done=''; renderScn(); return; }
+      if ((b = e.target.closest('[data-scan]'))){
+        const i = +b.dataset.scan; s.scanning = i; s.done=''; renderScn();
+        s.t = setTimeout(()=>{ if (st.qr!==s) return;
+          const t = SCN.qr._times[i][s.mode==='in'?0:1];
+          if (s.mode==='in') s.inside[i]=t; else s.out[i]=t;
+          s.done = `${STUDENTS[i].g}: ${s.mode==='in'?'άφιξη':'αποχώρηση'} ${t}`; s.scanning=null; renderScn();
+          if (i===1) notify(R, s.mode==='in'?'Άφιξη στο φροντιστήριο':'Αποχώρηση από το φροντιστήριο', s.mode==='in'?`Η Ελένη έφτασε στο φροντιστήριο στις ${t}.`:`Η Ελένη έφυγε από το φροντιστήριο στις ${t}.`);
+          setTimeout(()=>{ if (st.qr===s){ s.done=''; renderScn(); } }, 1600);
+        }, 900);
+      }
+    };
+  }
+};
+
+/* --- 7. Πανελλαδικές --- */
+const MOCK_SUBJ = [['Μαθηματικά',0.3],['Φυσική',0.3],['Χημεία',0.2],['Γλώσσα',0.2]];
+const MOCK_OTHERS = [['Άρης Ν.',[17,16.5,15,14]],['Σοφία Κ.',[18.5,17,16,17.5]],['Λευτέρης Μ.',[12,13.5,14,15]],['Ιωάννα Π.',[15,14,17,16]]];
+const moria = g => Math.round(1000*g.reduce((a,v,i)=>a+v*MOCK_SUBJ[i][1],0));
+SCN.mock = {
+  title:'Προσομοίωση Πανελλαδικών', who:['Καθηγητής','Μαθήτρια · Δάφνη'], flow:'δημοσίευση',
+  reset(){ st.mock = {vals:['16,5','15','17','16'], saved:false, published:false, err:''}; },
+  steps(){ const s=st.mock; return [['Ο καθηγητής περνά τους βαθμούς του δοκιμίου (άλλαξέ τους αν θες)', s.saved],['Η γραμματεία πατά «Δημοσίευση» από τον υπολογιστή', s.published],['Η Δάφνη βλέπει βαθμούς και εκτίμηση μορίων', s.published]]; },
+  compare(){ setCompare('≈ 1 ώρα / δοκίμιο','Excel με βαθμούς, υπολογισμός μορίων με το χέρι, κατάταξη, ενημέρωση κάθε οικογένειας.','≈ 5 λεπτά','Βαθμοί από τους καθηγητές, μόρια και κατάταξη αυτόματα, με τους συντελεστές που ορίζει το φροντιστήριο.'); },
+  extra(){ const s=st.mock; return `<button class="btn primary" type="button" id="mkPub" ${!s.saved||s.published?'disabled':''}>${ic('monitor',18)} ${s.published?'Δημοσιεύτηκε':'Γραμματεία: Δημοσίευση'}</button>`; },
+  render(){
+    const s = st.mock;
+    phone(L, {role:'teacher', body:`
+      ${back('Βαθμοί προσομοίωσης')}
+      <div class="a-sub">Δοκίμιο Νοεμβρίου · Γ΄ Λυκείου</div>
+      <div class="a-card">
+        <div class="a-row"><div class="grow"><div class="t">Δάφνη Ρήγα</div></div>${s.saved?badge('Αποθηκεύτηκε','ok'):badge('Νέοι βαθμοί','neutral')}</div>
+        ${MOCK_SUBJ.map(([n],i)=>`<div class="a-row"><div class="grow"><div class="t">${n}</div></div><input class="g-in" inputmode="decimal" aria-label="${n}" data-mk="${i}" value="${esc(s.vals[i])}"></div>`).join('')}
+      </div>
+      <div class="a-card">${MOCK_OTHERS.map(o=>`<div class="a-row"><div class="grow"><div class="t">${o[0]}</div></div>${badge('Καταχωρίστηκαν','ok')}</div>`).join('')}</div>
+      ${s.published?`<div class="a-sub">Άλλαξε έναν βαθμό: τα μόρια της Δάφνης αλλάζουν αμέσως.</div>`:''}
+      ${s.err?`<div class="a-sub" style="color:var(--a-red);font-weight:700">${s.err}</div>`:''}`,
+      foot:`<button class="a-btn" type="button" id="mkSave" ${s.saved?'disabled':''}>${s.saved?'Αποθηκεύτηκε':'Αποθήκευση'}</button>`});
+    this.renderR();
+    $('#scnExtra').innerHTML = this.extra();
+  },
+  renderR(){
+    const s = st.mock; const fl = s.live ? '' : 'flash';
+    const g = s.vals.map(parseG);
+    const ok = g.every(v=>v!=null);
+    const m = ok ? moria(g) : 0;
+    phone(R, {role:'student', tab:4, body:`
+      ${back('Προσομοιώσεις')}
+      <div class="a-sub">Δοκίμιο Νοεμβρίου</div>
+      ${s.published ? `
+        <div class="a-card ${fl}" style="padding:12px">
+          <div class="a-sub">Εκτίμηση μορίων</div>
+          <div class="big-a">${fmtN(m)}</div>
+          <div class="a-sub">με τους συντελεστές του φροντιστηρίου</div>
+        </div>
+        <div class="a-card">${MOCK_SUBJ.map(([n,c],i)=>`<div class="a-row">${gc(g[i])}<div class="grow"><div class="t">${n}</div><div class="s">συντελεστής ${String(c).replace('.',',')}</div></div></div>`).join('')}</div>`
+      : `<div class="a-card" style="padding:14px"><div class="t" style="font-weight:800">Τα αποτελέσματα δεν έχουν δημοσιευτεί</div><div class="a-sub">Θα εμφανιστούν εδώ μόλις τα δημοσιεύσει το φροντιστήριο.</div></div>`}
+      <div class="a-sub">Η εκτίμηση δεν είναι επίσημος υπολογισμός.</div>`});
+  },
+  bind(){
+    R.onclick = null; L.onchange = null;
+    L.oninput = e => { const i = e.target.dataset.mk; if (i==null) return; const s = st.mock; s.vals[+i] = e.target.value;
+      if (s.saved && s.vals.every(v=>parseG(v)!=null)){ s.live = true; SCN.mock.renderR(); if (typeof wRender==='function' && wView==='mock') wRender(); } };
+    L.onclick = e => {
+      if (!e.target.closest('#mkSave')) return;
+      const s = st.mock; const bad = s.vals.findIndex(v=>parseG(v)==null);
+      if (bad>=0){ s.err = `Ο βαθμός στο μάθημα «${MOCK_SUBJ[bad][0]}» πρέπει να είναι από 0 έως 20.`; renderScn(); return; }
+      s.err=''; s.saved = true; s.live = false; renderScn(); if (typeof wRender==='function') wRender();
+    };
+  }
+};
+$('#scnExtra').addEventListener('click', e=>{
+  if (e.target.closest('#mkPub') && scn==='mock'){ st.mock.published = true; st.mock.live = false; renderScn(); if (typeof wRender==='function') wRender(); }
+});
+
+function renderScn(){
+  const S = SCN[scn];
+  S.render();
+  const steps = S.steps();
+  $('#scnSteps').innerHTML = steps.map(([t,d])=>`<li class="${d?'done':''}">${t}</li>`).join('');
+}
+function openScn(k){
+  scn = k;
+  $$('.scn-tabs button').forEach(b=>{ const on = b.dataset.scn===k; b.classList.toggle('on',on); b.setAttribute('aria-selected',on); });
+  const S = SCN[k];
+  if (!st[k]) S.reset();
+  $('#scnTitle').textContent = S.title;
+  $('#whoL').textContent = S.who[0]; $('#whoR').textContent = S.who[1];
+  [L,R].forEach(p=>{ const n=p.querySelector('.notif'); if(n) n.remove(); });
+  $('#scnExtra').innerHTML = S.extra ? S.extra() : '';
+  $('#flowLbl').textContent = S.flow || 'ειδοποίηση';
+  S.compare(); S.bind(); renderScn();
+}
+$$('.scn-tabs button').forEach(b=>b.addEventListener('click',()=>openScn(b.dataset.scn)));
+$('#scnReset').addEventListener('click',()=>{ SCN[scn].reset(); [L,R].forEach(p=>{ const n=p.querySelector('.notif'); if(n) n.remove(); }); $('#whoR').textContent = SCN[scn].who[1]; renderScn(); });
+openScn('att');
+
+/* =====================================================================
+   ΡΟΛΟΙ
+   ===================================================================== */
+const ROLES = [
+ {k:'admin', n:'Γραμματεία', i:'monitor', intro:'Στο κινητό και στον υπολογιστή. Όλο το φροντιστήριο σε μία οθόνη, με ό,τι περιμένει ενέργεια πρώτο.', f:[
+  ['activity','Εκκρεμότητες','Αιτήματα εγγραφής, οφειλές, ενδιαφερόμενοι, αναπληρώσεις και αδημοσίευτοι βαθμοί, με σειρά προτεραιότητας.'],
+  ['userplus','Εγγραφές χωρίς χαρτιά','Κωδικός πρόσκλησης ανά ρόλο, έγκριση αιτημάτων και μαζική εισαγωγή μαθητών από Excel (έως 300).'],
+  ['cal','Πρόγραμμα και αίθουσες','Εβδομάδα ανά τμήμα, καθηγητή ή αίθουσα, με έλεγχο συγκρούσεων και αργίες για όλους.'],
+  ['card','Δίδακτρα','Πλάνα δόσεων, εκπτώσεις αδελφών και πρόωρης πληρωμής, αποδείξεις με αριθμό, υπενθυμίσεις.'],
+  ['trend','Έσοδα','Εισπράξεις και πρόβλεψη μήνα με μήνα, και εξαγωγή για τον λογιστή σε Excel.'],
+  ['target','Δείκτες','Ποιοι μαθητές θέλουν προσοχή, σε παρουσίες, βαθμούς ή οφειλές, και γιατί.'],
+  ['phone','Ενδιαφερόμενοι και λίστα αναμονής','Φόρμα για το site και τα social, ποιον να καλέσεις σήμερα, ποιος περιμένει θέση σε τμήμα.'],
+  ['bell','Ανακοινώσεις','Σε όλους, σε ρόλο ή σε τμήμα, άμεσα ή προγραμματισμένα.'],
+  ['printer','Αναφορές σε PDF','Μηνιαίες παρουσίες ανά τμήμα και αναφορά προόδου μαθητή για τον γονιό.'],
+  ['layers','Πανελλαδικές','Δοκίμια προσομοίωσης, υπολογισμός μορίων με τους συντελεστές σου και κατάταξη.'],
+  ['clock','Τα νούμερα της εβδομάδας','Κάθε Δευτέρα στις 08:00 έρχεται ειδοποίηση με τη σύνοψη.'],
+  ['history','Ιστορικό ενεργειών','Ποιος άλλαξε βαθμό, λογαριασμό ή έκανε εξαγωγή, και πότε.']]},
+ {k:'teacher', n:'Καθηγητής', i:'users', intro:'Ό,τι χρειάζεται μέσα στην τάξη, γρήγορα και με το ένα χέρι.', f:[
+  ['check','Παρουσίες σε δευτερόλεπτα','Π/Α/Κ ανά μαθητή. Δουλεύει και χωρίς ίντερνετ και στέλνεται μόλις βρει δίκτυο.'],
+  ['camera','Παρουσίες με QR','Σάρωση στην είσοδο και την έξοδο. Ο γονιός ειδοποιείται για άφιξη και αποχώρηση.'],
+  ['award','Βαθμοί με δημοσίευση','Πρόχειροι μέχρι να πατήσεις «Δημοσίευση». Τότε τους βλέπουν μαθητής και γονιός.'],
+  ['file','Εργασίες και υλικό','Homework με πρότυπα, εργασίες με παράδοση αρχείου, ύλη και σημειώσεις σε PDF.'],
+  ['cal','Αλλαγές προγράμματος','Ακύρωση, μετάθεση ή αντικαταστάτης, πρόταση αναπλήρωσης, νέο διαγώνισμα με υπενθύμιση.'],
+  ['msg','Μηνύματα','Σε μαθητή, σε γονιό ή σε όλο το τμήμα, με έτοιμα γρήγορα μηνύματα.'],
+  ['target','Στόχοι μαθητών','Στόχος 0–20 ανά μαθητή και πρόοδος από τους βαθμούς του.'],
+  ['users','Γονικές συναντήσεις','Ανοίγεις ώρες, οι γονείς κλείνουν μόνοι τους.'],
+  ['alert','Δηλώσεις απουσίας','Ο γονιός δηλώνει την απουσία και τη βλέπεις πάνω στη λίστα παρουσιών.']]},
+ {k:'parent', n:'Γονέας', i:'home', intro:'Ξέρει τι γίνεται με το παιδί του, χωρίς να χρειαστεί να τηλεφωνήσει.', f:[
+  ['bell','Ειδοποιήσεις τη στιγμή που συμβαίνουν','Απουσία, καθυστέρηση, άφιξη και αποχώρηση, νέος βαθμός, αλλαγή προγράμματος.'],
+  ['activity','Εβδομαδιαία σύνοψη','Κάθε Κυριακή βράδυ, η εβδομάδα του παιδιού σε μία οθόνη.'],
+  ['award','Βαθμοί και παρουσίες','Ανά μάθημα, με την πορεία στον χρόνο.'],
+  ['card','Δίδακτρα','Υπόλοιπο, δόσεις και αποδείξεις. Η πληρωμή γίνεται στο φροντιστήριο.'],
+  ['edit','Δήλωση απουσίας','Από πριν, με προαιρετικό λόγο που βλέπει μόνο ο καθηγητής.'],
+  ['users','Ραντεβού με καθηγητή','Κλείνει ώρα σε γονική συνάντηση χωρίς τηλέφωνα.'],
+  ['grid','Όλα τα παιδιά μαζί','Ένας λογαριασμός για αδέλφια, με επιλογή παιδιού.'],
+  ['layers','Προσομοιώσεις','Αποτελέσματα και μόρια, μόλις τα δημοσιεύσει το φροντιστήριο.'],
+  ['msg','Μηνύματα','Απευθείας με τους καθηγητές και τη γραμματεία.']]},
+ {k:'student', n:'Μαθητής', i:'book', intro:'Το πρόγραμμα, οι εργασίες και οι βαθμοί του σε ένα σημείο.', f:[
+  ['cal','Πρόγραμμα που ενημερώνεται μόνο του','Ακυρώσεις και μεταθέσεις αμέσως, και προσθήκη στο ημερολόγιο του κινητού.'],
+  ['check','Εκκρεμότητες','Τι λήγει σήμερα, αύριο ή μέσα στην εβδομάδα.'],
+  ['trend','Βαθμοί με μέσο όρο και τάση','Και γράφημα πορείας ανά μάθημα.'],
+  ['upload','Υλικό και παράδοση εργασιών','Σημειώσεις του μαθήματος και παράδοση με φωτογραφία ή αρχείο.'],
+  ['clock','Επόμενα διαγωνίσματα','Τις επόμενες τρεις εβδομάδες, με αντίστροφη μέτρηση.'],
+  ['smartphone','Το QR μου','Για παρουσία στην είσοδο του φροντιστηρίου.'],
+  ['target','Στόχοι','Ο στόχος που έβαλε ο καθηγητής και πόσο απέχει.'],
+  ['bell','Ανακοινώσεις','Το κίτρινο χαρτάκι στην αρχική, για να μη χάνεται τίποτα.'],
+  ['msg','Μηνύματα','Ερωτήσεις στον καθηγητή χωρίς να ψάχνει τηλέφωνα.']]}
+];
+let role = 'admin';
+function renderRoles(){
+  $('#roleTabs').innerHTML = ROLES.map(r=>`<button type="button" role="tab" aria-selected="${r.k===role}" class="${r.k===role?'on':''}" data-role="${r.k}">${ic(r.i,18)}${r.n}</button>`).join('');
+  const r = ROLES.find(x=>x.k===role);
+  $('#roleIntro').textContent = r.intro;
+  $('#roleCount').textContent = r.f.length + ' λειτουργίες';
+  $('#featGrid').innerHTML = r.f.map(([i,t,d])=>`<div class="feat">${ic(i,24,1.8)}<h3>${t}</h3><p>${d}</p></div>`).join('');
+}
+$('#roleTabs').addEventListener('click', e=>{ const b=e.target.closest('[data-role]'); if(b){ role=b.dataset.role; renderRoles(); }});
+renderRoles();
+
+/* =====================================================================
+   ΥΠΟΛΟΓΙΣΜΟΣ
+   ===================================================================== */
+// qty(v): πόσες φορές την εβδομάδα. before/after: λεπτά ανά φορά. who: S γραμματεία, T καθηγητές.
+const TASKS = [
+  {id:'pres',  n:'Καταγραφή παρουσιών', who:'T', b:4,   a:1,   q:v=>v.N, qd:'1 ανά μάθημα'},
+  {id:'abs',   n:'Ενημέρωση γονέων για απουσίες', who:'S', b:4, a:0.5, q:v=>v.S*v.k*v.abs, qd:'1 ανά απουσία'},
+  {id:'hw',    n:'Homework, ύλη και υλικό', who:'T', b:3, a:1, q:v=>v.N, qd:'1 ανά μάθημα'},
+  {id:'report',n:'Αναφορές προόδου στους γονείς', who:'S', b:15, a:1, q:v=>v.S/13, qd:'1 ανά μαθητή το τρίμηνο'},
+  {id:'fees',  n:'Δίδακτρα: παρακολούθηση και υπενθυμίσεις', who:'S', b:4.5, a:0.5, q:v=>v.S/4.33, qd:'1 ανά μαθητή τον μήνα'},
+  {id:'calls', n:'Τηλέφωνα γονέων «πώς πάει;»', who:'S', b:5, a:2, q:v=>v.S*0.3, qd:'3 στους 10 μαθητές την εβδομάδα'},
+  {id:'grades',n:'Βαθμοί και ενημέρωση', who:'T', b:2, a:0.5, q:v=>v.S*0.5, qd:'1 τεστ ανά μαθητή / 2 εβδ.'},
+  {id:'ann',   n:'Ανακοινώσεις', who:'S', b:20, a:3, q:()=>2, qd:'2 την εβδομάδα'},
+  {id:'sched', n:'Ακυρώσεις και αλλαγές ωρών', who:'S', b:20, a:1, q:()=>1.5, qd:'1,5 την εβδομάδα'}
+];
+const off = new Set();
+function vals(){
+  return { S:+$('#inStudents').value, N:+$('#inLessons').value, cS:+$('#inCostS').value, cT:+$('#inCostT').value, W:+$('#inWeeks').value,
+           k:Math.max(0, +$('#inPerStudent').value||0), abs:Math.max(0, (+$('#inAbs').value||0))/100 };
+}
+function compute(){
+  const v = vals();
+  const rows = TASKS.map(t=>{ const q=t.q(v); return {...t, qty:q, before:q*t.b, after:q*t.a, saved:q*(t.b-t.a), on:!off.has(t.id)}; });
+  const act = rows.filter(r=>r.on);
+  const minS = act.filter(r=>r.who==='S').reduce((a,r)=>a+r.saved,0);
+  const minT = act.filter(r=>r.who==='T').reduce((a,r)=>a+r.saved,0);
+  const hWeek = (minS+minT)/60;
+  const eurWeek = minS/60*v.cS + minT/60*v.cT;
+  return {v, rows, minS, minT, hWeek, hYear:hWeek*v.W, eurWeek, eurYear:eurWeek*v.W, eurMonth:eurWeek*v.W/10, days:hWeek*v.W/8};
+}
+const round10 = x => Math.round(x/10)*10;
+function updateCalc(){
+  const c = compute(), v = c.v;
+  $('#oStudents').textContent = v.S; $('#oLessons').textContent = v.N;
+  $('#oCostS').textContent = nf1.format(v.cS).replace(/,0$/,'') + ' €'; $('#oCostT').textContent = nf1.format(v.cT).replace(/,0$/,'') + ' €';
+  $('#oWeeks').textContent = v.W;
+  const out = {
+    hWeek: fmtN(c.hWeek,1), hYear: fmtN(Math.round(c.hYear)), eurMonth: fmtN(round10(c.eurMonth)) + ' €',
+    eurYear: fmtN(round10(c.eurYear)) + ' €', days: fmtN(Math.round(c.days)), hYear2: fmtN(Math.round(c.hYear)) + ' ώρες'
+  };
+  $$('[data-out]').forEach(el=>{
+    const k = el.dataset.out; let txt = out[k];
+    if (el.closest('.hero-stats')){
+      const unit = {hWeek:'ώρες', eurYear:'€', days:'ημέρες'}[k];
+      txt = (k==='eurYear' ? fmtN(round10(c.eurYear)) : txt) + `<small>${unit}</small>`;
+      el.innerHTML = txt;
+    } else el.textContent = txt;
+  });
+  // Πίνακας υποθέσεων
+  $('#asBody').innerHTML = c.rows.slice().sort((a,b)=>b.saved-a.saved).map(r=>`<tr class="${r.on?'':'off'}">
+    <td><input type="checkbox" aria-label="Μέτρα: ${r.n}" data-tog="${r.id}" ${r.on?'checked':''}></td>
+    <td>${r.n}<div class="chart-tip">${r.qd}</div></td>
+    <td><span class="who-tag ${r.who}">${r.who==='S'?'Γραμματεία':'Καθηγητές'}</span></td>
+    <td class="n">${fmtN(r.qty, r.qty<20?1:0)}</td>
+    <td class="n"><input type="number" min="0" max="120" step="0.5" value="${r.b}" data-b="${r.id}" aria-label="Λεπτά σήμερα: ${r.n}"></td>
+    <td class="n"><input type="number" min="0" max="120" step="0.5" value="${r.a}" data-a="${r.id}" aria-label="Λεπτά με efront: ${r.n}"></td>
+    <td class="n"><b>${fmtN(Math.round(r.saved))} λ.</b></td></tr>`).join('');
+  drawBars(c); drawCum(c); drawSplit(c);
+  $('#retainOut').textContent = fmtN((+$('#inFee').value||0)*(+$('#inMonths').value||0)) + ' €';
+}
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+
+function drawBars(c){
+  const host = $('#barsChart');
+  const rows = c.rows.slice().sort((a,b)=>b.before-a.before);
+  const W = Math.max(280, host.clientWidth || 640);
+  const compact = W < 560;
+  const lab = compact ? 0 : Math.min(260, W*0.38), rowH = compact ? 68 : 46, top = 6, H = top + rows.length*rowH + 24;
+  const max = Math.max(...rows.map(r=>r.before), 1);
+  const nice = niceMax(max), x = v => lab + v/nice*(W-lab-44);
+  const ticks = [0, nice/2, nice];
+  const o = compact ? 24 : 0; // στο κινητό οι μπάρες πάνε κάτω από το όνομα
+  let s = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Λεπτά ανά εβδομάδα πριν και με efront">`;
+  ticks.forEach(t=>{ s += `<line x1="${x(t)}" x2="${x(t)}" y1="${top}" y2="${H-22}" stroke="${css('--divider')}"/><text x="${Math.max(14, Math.min(x(t), W-20))}" y="${H-6}" font-size="12" fill="${css('--muted')}" text-anchor="middle">${fmtN(t)} λ.</text>`; });
+  rows.forEach((r,i)=>{
+    const y = top + i*rowH; const op = r.on ? 1 : .3;
+    s += `<g class="task-row" data-tog="${r.id}" opacity="${op}" tabindex="0" role="button" aria-pressed="${r.on}" aria-label="${r.n}: ${fmtN(Math.round(r.before))} λεπτά σήμερα, ${fmtN(Math.round(r.after))} με efront">
+      <rect x="0" y="${y}" width="${W}" height="${rowH}" fill="transparent"/>
+      <text class="tname" x="0" y="${y+(compact?14:20)}" font-size="14" font-weight="700" fill="${css('--text')}">${compact ? trunc(r.n, W*0.62) : trunc(r.n, lab)}${compact?`<tspan font-weight="400" font-size="12" fill="${css('--muted')}"> · ${r.who==='S'?'Γραμματεία':'Καθηγητές'}</tspan>`:''}</text>
+      ${compact?'':`<text x="0" y="${y+36}" font-size="12" fill="${css('--muted')}">${r.who==='S'?'Γραμματεία':'Καθηγητές'}${r.on?'':' · εκτός υπολογισμού'}</text>`}
+      <rect x="${lab}" y="${y+9+o}" width="${Math.max(2,x(r.before)-lab)}" height="11" rx="3" fill="${css('--faint')}" opacity=".55"/>
+      <rect x="${lab}" y="${y+23+o}" width="${Math.max(2,x(r.after)-lab)}" height="11" rx="3" fill="${css('--ink')}"/>
+      <text x="${x(r.before)+6}" y="${y+19+o}" font-size="12" fill="${css('--muted')}">${fmtN(Math.round(r.before))}</text>
+      <text x="${x(r.after)+6}" y="${y+33+o}" font-size="12" font-weight="800" fill="${css('--ink')}">${fmtN(Math.round(r.after))}</text>
+    </g>`;
+  });
+  host.innerHTML = s + '</svg>';
+}
+function trunc(t, px){ const max = Math.floor(px/8); return t.length>max ? esc(t.slice(0,max-1))+'…' : esc(t); }
+function niceMax(m){ const p = Math.pow(10, Math.floor(Math.log10(m))); const f = m/p; const st=[1,1.2,1.5,2,2.5,3,4,5,6,8,10]; return st.find(x=>x>=f)*p; }
+
+function drawCum(c){
+  const host = $('#cumChart');
+  const months = ['Σεπ','Οκτ','Νοε','Δεκ','Ιαν','Φεβ','Μαρ','Απρ','Μαϊ','Ιουν'];
+  const W = Math.max(300, host.clientWidth || 460), H = 240, pl = 58, pr = 30, pt = 30, pb = 30;
+  const tot = c.eurYear, nice = niceMax(Math.max(tot,1));
+  const x = i => pl + i*(W-pl-pr)/(months.length-1), y = v => pt + (1 - v/nice)*(H-pt-pb);
+  const pts = months.map((m,i)=>[x(i), y(tot*(i+1)/months.length)]);
+  const ink = css('--ink');
+  let s = `<svg viewBox="0 0 ${W} ${H}" width="100%" style="min-width:300px" role="img" aria-label="Αθροιστικό κέρδος ανά μήνα σχολικής χρονιάς">`;
+  [0, nice/2, nice].forEach(t=>{ s += `<line x1="${pl}" x2="${W-pr}" y1="${y(t)}" y2="${y(t)}" stroke="${css('--divider')}"/><text x="${pl-8}" y="${y(t)+4}" font-size="12" fill="${css('--muted')}" text-anchor="end">${fmtN(t)} €</text>`; });
+  s += `<path d="M${pl},${y(0)} L${pts.map(p=>p.join(',')).join(' L')} L${pts[pts.length-1][0]},${y(0)} Z" fill="${css('--ink-tint')}"/>`;
+  s += `<polyline points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="${ink}" stroke-width="2.5" stroke-linejoin="round"/>`;
+  pts.forEach((p,i)=>{ s += `<circle cx="${p[0]}" cy="${p[1]}" r="${i===pts.length-1?5:3}" fill="${i===pts.length-1?ink:css('--sheet')}" stroke="${ink}" stroke-width="2"/>`; });
+  months.forEach((m,i)=>{ if (W < 420 && i%2) return; s += `<text x="${x(i)}" y="${H-8}" font-size="12" fill="${css('--muted')}" text-anchor="middle">${m}</text>`; });
+  const lp = pts[pts.length-1];
+  s += `<text x="${lp[0]}" y="${lp[1]-12}" font-size="14" font-weight="800" fill="${ink}" text-anchor="end">${fmtN(round10(tot))} €</text>`;
+  host.innerHTML = s + '</svg>';
+}
+function drawSplit(c){
+  const hS = c.minS/60, hT = c.minT/60, tot = Math.max(hS+hT, 0.0001);
+  const pS = hS/tot*100;
+  $('#splitChart').innerHTML = `
+    <div style="display:grid;gap:14px">
+      <div style="display:flex;height:22px;border-radius:6px;overflow:hidden;background:var(--shade)">
+        <div style="width:${pS}%;background:var(--ink)"></div><div style="width:${100-pS}%;background:var(--faint);opacity:.6"></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+        <div style="display:grid;gap:2px"><span class="legend"><span><i style="background:var(--ink)"></i>Γραμματεία</span></span><span class="big num" style="font-size:2rem">${fmtN(hS,1)}<small>ώρες/εβδ.</small></span><span class="chart-tip">Λιγότερα τηλέφωνα και λιγότερο χαρτί.</span></div>
+        <div style="display:grid;gap:2px"><span class="legend"><span><i style="background:var(--faint);opacity:.6"></i>Καθηγητές</span></span><span class="big num" style="font-size:2rem;color:var(--text)">${fmtN(hT,1)}<small>ώρες/εβδ.</small></span><span class="chart-tip">Περισσότερη ώρα μέσα στο μάθημα.</span></div>
+      </div>
+      <p class="chart-tip" style="max-width:none">Και οι γονείς γλιτώνουν χρόνο: δεν χρειάζεται να τηλεφωνήσουν για να μάθουν τι έγινε.</p>
+    </div>`;
+}
+['#inStudents','#inLessons','#inCostS','#inCostT','#inWeeks','#inPerStudent','#inAbs','#inFee','#inMonths'].forEach(id=>$(id).addEventListener('input', updateCalc));
+$('#asBody').addEventListener('input', e=>{
+  const t = TASKS.find(x=>x.id===(e.target.dataset.b||e.target.dataset.a)); if (!t) return;
+  const v = Math.max(0, parseFloat(e.target.value)||0);
+  if (e.target.dataset.b) t.b = v; else t.a = Math.min(v, t.b);
+  const c = compute(); drawBars(c); drawCum(c); drawSplit(c);
+  const outs = {hWeek: fmtN(c.hWeek,1)};
+  updateHeadOnly(c);
+});
+$('#asBody').addEventListener('change', e=>{ if (e.target.dataset.b||e.target.dataset.a) updateCalc(); });
+function updateHeadOnly(c){
+  $$('[data-out]').forEach(el=>{
+    const k = el.dataset.out;
+    const base = {hWeek: fmtN(c.hWeek,1), hYear: fmtN(Math.round(c.hYear)), eurMonth: fmtN(round10(c.eurMonth))+' €', eurYear: fmtN(round10(c.eurYear))+' €', days: fmtN(Math.round(c.days)), hYear2: fmtN(Math.round(c.hYear))+' ώρες'}[k];
+    if (el.closest('.hero-stats')){ const unit={hWeek:'ώρες',eurYear:'€',days:'ημέρες'}[k]; el.innerHTML = (k==='eurYear'?fmtN(round10(c.eurYear)):base)+`<small>${unit}</small>`; }
+    else el.textContent = base;
+  });
+}
+function toggleTask(id){ if (off.has(id)) off.delete(id); else off.add(id); updateCalc(); }
+document.addEventListener('click', e=>{ const g = e.target.closest('#barsChart [data-tog]'); if (g) toggleTask(g.dataset.tog); });
+document.addEventListener('keydown', e=>{ const g = e.target.closest && e.target.closest('#barsChart [data-tog]'); if (g && (e.key==='Enter'||e.key===' ')){ e.preventDefault(); toggleTask(g.dataset.tog); }});
+$('#asBody').addEventListener('change', e=>{ if (e.target.dataset.tog) toggleTask(e.target.dataset.tog); });
+let rz; window.addEventListener('resize', ()=>{ clearTimeout(rz); rz = setTimeout(()=>{ const c=compute(); drawBars(c); drawCum(c); }, 120); });
+matchMedia('(prefers-color-scheme: dark)').addEventListener && matchMedia('(prefers-color-scheme: dark)').addEventListener('change', updateCalc);
+new MutationObserver(updateCalc).observe(document.documentElement, {attributes:true, attributeFilter:['data-theme']});
+updateCalc();
+
+/* =====================================================================
+   ΠΙΝΑΚΑΣ ΓΡΑΜΜΑΤΕΙΑΣ (web)
+   ===================================================================== */
+const W_ITEMS = [
+  {i:'userplus', r:false, t:'2 αιτήματα εγγραφής', s:'Από τον κωδικό του φροντιστηρίου · περιμένουν έγκριση', b:'Έγκριση', d:'Εγκρίθηκαν'},
+  {i:'card', r:true, t:'3 δόσεις σε καθυστέρηση · 335 €', s:'Νίκος Δ., Κώστας Λ., Άννα Σ.', b:'Υπενθύμιση σε όλους', d:'Στάλθηκαν'},
+  {i:'phone', r:false, t:'Ενδιαφερόμενη: κα Μαυρίδη', s:'Για Α΄ Λυκείου · ρώτησε χθες από τη φόρμα του site', b:'Κλήθηκε', d:'Σημειώθηκε'},
+  {i:'refresh', r:false, t:'Αναπλήρωση Φυσικής Γ΄ Λυκείου', s:'5 από 7 απάντησαν «Μπορώ» για Σάβ 7/11 · 11:00', b:'Επιβεβαίωση', d:'Επιβεβαιώθηκε'},
+  {i:'award', r:true, t:'Αδημοσίευτοι βαθμοί', s:'Διαγώνισμα Χημείας Α΄ Λυκείου · πρόχειρο εδώ και 2 ημέρες', b:'Υπενθύμιση στον καθηγητή', d:'Στάλθηκε'}
+];
+const wDone = new Set();
+const W_VIEWS = {
+  todo:{n:'Εκκρεμότητες', i:'activity'}, sched:{n:'Πρόγραμμα', i:'cal'}, money:{n:'Δίδακτρα και έσοδα', i:'trend'},
+  kpi:{n:'Δείκτες', i:'target'}, mock:{n:'Πανελλαδικές', i:'layers'}, leads:{n:'Ενδιαφερόμενοι', i:'phone'}
+};
+let wView = 'todo';
+function wRender(){
+  const left = W_ITEMS.length - wDone.size;
+  $('#wSide').innerHTML = `<div class="sch"><img src="${brandLogo||LOGO}" alt="" width="26" height="26" style="border-radius:6px;object-fit:contain">Το φροντιστήριό σας</div>` +
+    Object.entries(W_VIEWS).map(([k,v])=>`<button type="button" data-w="${k}" class="${k===wView?'on':''}">${ic(v.i,18)}${v.n}${k==='todo'&&left?`<span class="cnt">${left}</span>`:''}</button>`).join('');
+  const m = $('#wMain');
+  if (wView==='todo'){
+    m.innerHTML = `<h3>Εκκρεμότητες</h3><p class="chart-tip">${left ? `Καλημέρα. ${left} πράγματα περιμένουν, με τα επείγοντα πρώτα.` : 'Όλα έγιναν. Καλή συνέχεια!'}</p>
+      <div class="w-list">${W_ITEMS.map((x,i)=>`<div class="w-row"><span class="ic ${x.r?'r':''}">${ic(x.i,18)}</span><div style="min-width:0"><div style="font-weight:800">${x.t}</div><div class="s">${x.s}</div></div>
+        <button class="w-btn ${wDone.has(i)?'done':''}" type="button" data-wd="${i}" ${wDone.has(i)?'disabled':''}>${wDone.has(i)?'✓ '+x.d:x.b}</button></div>`).join('')}</div>`;
+  } else if (wView==='sched'){
+    const days = ['Δευ 2/11','Τρί 3/11','Τετ 4/11','Πέμ 5/11','Παρ 6/11'];
+    const G = {'16:00':[['Χημεία','Α΄ Λυκ · Αίθ. 2'],['Άλγεβρα','Β΄ Λυκ · Αίθ. 2'],null,['Φυσική','Α΄ Λυκ · Αίθ. 1'],['Χημεία','Α΄ Λυκ · Αίθ. 2']],
+               '17:00':[['Έκθεση','Γ΄ Λυκ · Αίθ. 3'],null,['Άλγεβρα','Β΄ Λυκ · Αίθ. 2'],['Άλγεβρα','Β΄ Λυκ · Αίθ. 2'],null],
+               '18:00':[['Φυσική','Γ΄ Λυκ · Αίθ. 1'],['Βιολογία','Γ΄ Λυκ · Αίθ. 3'],['Φυσική','Γ΄ Λυκ · Αίθ. 1'],['Φυσική','Γ΄ Λυκ · Αίθ. 1','x'],['Έκθεση','Β΄ Λυκ · Αίθ. 3']],
+               '19:00':[null,['Μαθηματικά','Γ΄ Λυκ · Αίθ. 2'],['Χημεία','Γ΄ Λυκ · Αίθ. 2'],['Φυσική','Β΄ Λυκ · Αίθ. 1'],['Μαθηματικά','Γ΄ Λυκ · Αίθ. 2']],
+               '20:00':[['Αρχαία','Γ΄ Λυκ · Αίθ. 3'],null,['Έκθεση','Α΄ Λυκ · Αίθ. 3'],['Φυσική','Β΄ Λυκ · Αίθ. 3'],null]};
+    m.innerHTML = `<h3>Πρόγραμμα εβδομάδας</h3><p class="chart-tip">Ανά τμήμα, καθηγητή ή αίθουσα. Χωρίς συγκρούσεις αυτή την εβδομάδα.</p>
+      <div class="chart-wrap"><div class="week" style="min-width:560px"><div class="hd"></div>${days.map(d=>`<div class="hd">${d}</div>`).join('')}
+      ${Object.entries(G).map(([t,row])=>`<div class="tm">${t}</div>${row.map(c=>`<div>${c?`<div class="ls ${c[2]?'x':''}">${c[0]}<small>${c[2]?'Ακυρώθηκε':c[1]}</small></div>`:''}</div>`).join('')}`).join('')}</div></div>`;
+  } else if (wView==='money'){
+    const mo = ['Σεπ','Οκτ','Νοε','Δεκ','Ιαν','Φεβ','Μαρ','Απρ','Μαϊ','Ιουν'];
+    const act = [5420, 5180, 3260]; const exp = [5600,5600,5600,5480,5480,5480,5480,5200,4100,2600];
+    const Wd = 600, H = 220, pl = 52, pb = 26, pt = 14, mx = 6000;
+    const bw = (Wd-pl-10)/mo.length;
+    const y = v => pt + (1-v/mx)*(H-pt-pb);
+    let svg = `<svg viewBox="0 0 ${Wd} ${H}" width="100%" style="min-width:480px" role="img" aria-label="Εισπράξεις και πρόβλεψη ανά μήνα">`;
+    [0,2000,4000,6000].forEach(t=>{ svg += `<line x1="${pl}" x2="${Wd-10}" y1="${y(t)}" y2="${y(t)}" stroke="${css('--divider')}"/><text x="${pl-8}" y="${y(t)+4}" font-size="11" fill="${css('--muted')}" text-anchor="end">${fmtN(t)} €</text>`; });
+    mo.forEach((mm,i)=>{ const x0 = pl + i*bw + bw*.18, w = bw*.64;
+      svg += `<rect x="${x0}" y="${y(exp[i])}" width="${w}" height="${y(0)-y(exp[i])}" rx="3" fill="none" stroke="${css('--ink')}" stroke-dasharray="4 3" stroke-width="1.2" opacity=".55"/>`;
+      if (act[i]!=null) svg += `<rect x="${x0}" y="${y(act[i])}" width="${w}" height="${y(0)-y(act[i])}" rx="3" fill="${css('--ink')}"/>`;
+      svg += `<text x="${x0+w/2}" y="${H-8}" font-size="11" fill="${css('--muted')}" text-anchor="middle">${mm}</text>`; });
+    svg += '</svg>';
+    m.innerHTML = `<h3>Δίδακτρα και έσοδα</h3>
+      <div class="kpis"><div><b>5.180 €</b><span>εισπράχθηκαν τον Οκτώβριο</span></div><div><b>5.600 €</b><span>αναμένονται τον Νοέμβριο</span></div><div><b style="color:var(--red)">335 €</b><span>σε καθυστέρηση</span></div></div>
+      <div class="legend"><span><i style="background:var(--ink)"></i>Εισπράξεις</span><span><i style="border:1.5px dashed var(--ink);background:transparent"></i>Πρόβλεψη από τις δόσεις</span></div>
+      <div class="chart-wrap">${svg}</div>
+      <div><button class="w-btn" type="button" id="wCsv">${ic('download',14)} Εξαγωγή για τον λογιστή</button> <span class="chart-tip" id="wCsvNote"></span></div>`;
+  } else if (wView==='kpi'){
+    const K = [['Άννα Σταύρου','Β΄ Λυκείου',['3 απουσίες σε 2 εβδομάδες','Πτώση 2,5 μονάδων στην Άλγεβρα']],
+               ['Κώστας Λαμπρόπουλος','Γ΄ Λυκείου',['2 δόσεις σε καθυστέρηση']],
+               ['Γιώργος Παππάς','Β΄ Λυκείου',['Κάτω από τον στόχο του (15) στη Φυσική']]];
+    m.innerHTML = `<h3>Μαθητές που θέλουν προσοχή</h3><p class="chart-tip">Ενδείξεις από παρουσίες, βαθμούς και οφειλές. Η απόφαση μένει σε εσένα.</p>
+      <div class="w-list">${K.map(k=>`<div class="w-row"><span class="ic r">${ic('alert',18)}</span><div style="min-width:0"><div style="font-weight:800">${k[0]} <span class="s">· ${k[1]}</span></div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px">${k[2].map(t=>`<span class="badge urgent" style="background:var(--red-tint);color:var(--red)">${t}</span>`).join('')}</div></div><button class="w-btn" type="button" data-rep>Αναφορά προόδου</button></div>`).join('')}</div>
+      <div class="kpis"><div><b>94%</b><span>παρουσία αυτόν τον μήνα</span></div><div><b>15,8</b><span>μέσος όρος βαθμών</span></div><div><b>48 / 50</b><span>γονείς με την εφαρμογή</span></div></div>`;
+  } else if (wView==='mock'){
+    const dm = st.mock || {vals:['16,5','15','17','16'], saved:false, published:false};
+    const dg = dm.vals.map(parseG); const dOk = dm.saved && dg.every(v=>v!=null);
+    const rows = MOCK_OTHERS.map(o=>[o[0], o[1], moria(o[1]), false]);
+    if (dOk) rows.push(['Δάφνη Ρ.', dg, moria(dg), true]);
+    rows.sort((a,b)=>b[2]-a[2]);
+    m.innerHTML = `<h3>Δοκίμιο Νοεμβρίου · Γ΄ Λυκείου</h3>
+      <p class="chart-tip">Συντελεστές παραδείγματος: ${MOCK_SUBJ.map(([n,c])=>n+' '+String(c).replace('.',',')).join(' · ')}. Τους ορίζει το φροντιστήριο κάθε χρονιά. ${dOk?'':'Η Δάφνη μπαίνει στην κατάταξη όταν αποθηκευτούν οι βαθμοί της στο demo πιο πάνω.'}</p>
+      <div class="chart-wrap"><table class="mtbl" style="min-width:520px"><thead><tr><th>#</th><th>Μαθητής</th>${MOCK_SUBJ.map(([n])=>`<th class="n">${n}</th>`).join('')}<th class="n">Μόρια</th></tr></thead>
+      <tbody>${rows.map((r,i)=>`<tr class="${r[3]?'me':''}"><td>${i+1}</td><td><b>${r[0]}</b></td>${r[1].map(v=>`<td class="n">${String(v).replace('.',',')}</td>`).join('')}<td class="n"><b>${fmtN(r[2])}</b></td></tr>`).join('')}</tbody></table></div>
+      <div class="mid-act"><span class="badge" style="background:${dm.published?'var(--ok-tint)':'var(--shade)'};color:${dm.published?'var(--ok)':'var(--muted)'}">${dm.published?'Δημοσιεύτηκε στους μαθητές και τους γονείς':'Δεν έχει δημοσιευτεί'}</span></div>`;
+  } else if (wView==='leads'){
+    const Ls = [['κα Μαυρίδη','Α΄ Λυκείου','Φόρμα site · χθες','Νέος','info'],['κ. Αθανασίου','Γ΄ Λυκείου','Instagram · 2/11','Κλήθηκε','neutral'],['κα Πετρίδου','Β΄ Λυκείου','Τηλέφωνο · 28/10','Γράφτηκε','ok'],['κ. Ζαχαρίου','Γ΄ Λυκείου','Φόρμα site · 27/10','Λίστα αναμονής','neutral']];
+    m.innerHTML = `<h3>Ενδιαφερόμενοι</h3><p class="chart-tip">Κάθε ερώτηση από το site, τα social ή το τηλέφωνο, σε μία λίστα. Όταν ελευθερωθεί θέση σε τμήμα, σου λέει ποιον να καλέσεις πρώτο.</p>
+      <div class="w-list">${Ls.map(l=>`<div class="w-row"><span class="ic">${ic('phone',18)}</span><div style="min-width:0"><div style="font-weight:800">${l[0]} <span class="s">· ${l[1]}</span></div><div class="s">${l[2]}</div></div><span class="badge ${l[4]}" style="${l[4]==='info'?'background:var(--ink-tint);color:var(--ink)':l[4]==='ok'?'background:var(--ok-tint);color:var(--ok)':'background:var(--shade);color:var(--muted)'}">${l[3]}</span></div>`).join('')}</div>`;
+  }
+}
+$('#wSide').addEventListener('click', e=>{ const b=e.target.closest('[data-w]'); if(b){ wView=b.dataset.w; wRender(); }});
+$('#wMain').addEventListener('click', e=>{
+  const b = e.target.closest('[data-wd]'); if (b){ wDone.add(+b.dataset.wd); wRender(); return; }
+  if (e.target.closest('#wCsv')){ $('#wCsvNote').textContent = 'Στην εφαρμογή κατεβαίνει αρχείο που ανοίγει στο Excel.'; return; }
+  const r = e.target.closest('[data-rep]'); if (r){ r.textContent = '✓ Έτοιμη σε PDF'; r.classList.add('done'); r.disabled = true; }
+});
+wRender();
+
+
+/* =====================================================================
+   ΕΝΑ ΑΠΟΓΕΥΜΑ
+   ===================================================================== */
+const DAY = [
+  ['15:30','phone','Τηλέφωνο: «ήρθε ο Νίκος;»',3,'Ο γονιός πήρε ειδοποίηση άφιξης από το QR',0],
+  ['16:00','check','Παρουσιολόγιο σε χαρτί για 3 τμήματα',9,'Π/Α/Κ στην εφαρμογή, 3 τμήματα',3],
+  ['16:15','phone','Τηλέφωνα σε 3 γονείς για απουσίες',12,'Οι γονείς ειδοποιήθηκαν αυτόματα',0],
+  ['17:00','cal','Αρρώστησε ο καθηγητής Φυσικής: Viber και τηλέφωνα σε 7 οικογένειες',20,'Ακύρωση και πρόταση αναπλήρωσης με ένα πάτημα',1],
+  ['18:00','award','Γονιός ρωτά πώς πήγε το διαγώνισμα',5,'Ο βαθμός είναι ήδη στο κινητό του',0],
+  ['19:00','card','Υπενθυμίσεις διδάκτρων σε 2 οικογένειες',10,'2 υπενθυμίσεις, χωρίς αμήχανα τηλέφωνα',1],
+  ['20:00','file','Πέρασμα παρουσιών και βαθμών στο Excel',25,'Είναι ήδη περασμένα',0],
+  ['20:30','bell','Ανακοίνωση για την αργία της 17/11 σε groups και τηλέφωνα',15,'Μία ανακοίνωση σε όλους',3]
+];
+let dayMode = 'before';
+function renderDay(){
+  const before = dayMode==='before';
+  $$('[data-day]').forEach(b=>{ const on=b.dataset.day===dayMode; b.classList.toggle('on',on); b.setAttribute('aria-pressed',on); });
+  const total = DAY.reduce((a,d)=>a+(before?d[3]:d[5]),0);
+  $('#dayMin').textContent = total;
+  $('#dayLbl').textContent = before ? 'λεπτά σε τηλέφωνα, χαρτιά και Excel' : `λεπτά. ${DAY.reduce((a,d)=>a+d[3]-d[5],0)} λεπτά λιγότερα, κάθε μέρα.`;
+  $('#dayTotal').classList.toggle('bad', before);
+  $('#timeline').innerHTML = DAY.map(d=>`<div class="tl"><time>${d[0]}</time><div class="what"><b><span class="ico">${ic(d[1],18)}</span>${before?d[2]:d[4]}</b>${before?'':`<span>Αντί για: ${d[2].charAt(0).toLowerCase()+d[2].slice(1)}</span>`}</div><span class="mins ${before?'bad':'good'}">${(before?d[3]:d[5])} ${(before?d[3]:d[5])===1?'λεπτό':'λεπτά'}</span></div>`).join('');
+}
+$$('[data-day]').forEach(b=>b.addEventListener('click',()=>{ dayMode=b.dataset.day; renderDay(); }));
+renderDay();
+
+/* =====================================================================
+   ΣΥΝΟΨΗ ΚΥΡΙΑΚΗΣ & ΛΟΓΟΤΥΠΟ
+   ===================================================================== */
+const dP = $('#digestPhone');
+phone(dP, {role:'parent', tab:0, body:`
+  ${back('Εβδομαδιαία σύνοψη')}
+  <div class="a-sub">Εβδομάδα 2–8 Νοεμβρίου · Ελένη</div>
+  <div>${badge('Όλα καλά','ok')}</div>
+  <div class="a-sec">Παρουσίες</div>
+  <div class="a-card" style="padding:9px 10px;font-size:12.5px">6 μαθήματα: 6 παρών, 0 καθυστέρηση, 0 απουσίες (100% παρουσία)</div>
+  <div class="a-sec">Νέοι βαθμοί</div>
+  <div class="a-card"><div class="a-row">${gc(18)}<div class="grow"><div class="t">Άλγεβρα</div><div class="s">Διαγώνισμα</div></div></div><div class="a-row">${gc(17.5)}<div class="grow"><div class="t">Φυσική</div><div class="s">Τεστ κεφ. 1</div></div></div></div>
+  <div class="a-sec">Εκκρεμότητες</div>
+  <div class="a-card"><div class="a-row"><div class="grow"><div class="t">Έκθεση: επιχειρήματα</div><div class="s">Εργασία</div></div>${badge('Δευ 9/11','info')}</div></div>`});
+const digestNote = () => { const n=document.createElement('div'); n.className='notif show'; n.setAttribute('role','status');
+  n.innerHTML = `<img src="${LOGO}" alt=""><div class="h"><span>efront</span><span>Κυρ 19:00</span></div><div class="b"><b>Σύνοψη εβδομάδας</b>Η εβδομάδα της Ελένης: 100% παρουσία, 2 νέοι βαθμοί.</div>`;
+  dP.querySelector('.screen').appendChild(n); setTimeout(()=>n.classList.remove('show'), 4200); };
+if ('IntersectionObserver' in window){ const io2 = new IntersectionObserver(es=>{ if (es.some(e=>e.isIntersecting)){ io2.disconnect(); digestNote(); } }, {threshold:.6}); io2.observe(dP); }
+
+function renderBrand(){
+  const slot = brandLogo ? `<span class="logo-slot" style="border-style:solid"><img src="${brandLogo}" alt="Λογότυπο"></span>` : `<span class="logo-slot">ΤΟ ΛΟΓΟ&shy;ΤΥΠΟ ΣΑΣ</span>`;
+  phone($('#brandPhone'), {role:'student', tab:4, body:`
+    <div class="a-title">Άλλα</div>
+    <div class="a-card" style="padding:12px;display:flex;gap:12px;align-items:center">${slot}<div><div class="t" style="font-weight:800;font-size:15px">Το φροντιστήριό σας</div><div class="a-sub">Το όνομα και το λογότυπό σας εδώ</div></div></div>
+    <div class="a-card">
+      <div class="a-row">${ic('phone',16)}<div class="grow"><div class="t">Επικοινωνία</div><div class="s">Διεύθυνση, τηλέφωνο, ωράριο</div></div>${ic('right',16)}</div>
+      <div class="a-row">${ic('users',16)}<div class="grow"><div class="t">Καθηγητές</div></div>${ic('right',16)}</div>
+      <div class="a-row">${ic('smartphone',16)}<div class="grow"><div class="t">Το QR μου</div></div>${ic('right',16)}</div>
+      <div class="a-row">${ic('lock',16)}<div class="grow"><div class="t">Προφίλ και απόρρητο</div></div>${ic('right',16)}</div>
+    </div>`});
+}
+renderBrand();
+$('#logoIn').addEventListener('change', e=>{
+  const f = e.target.files && e.target.files[0]; if (!f) return;
+  if (!f.type.startsWith('image/')){ $('#logoNote').textContent = 'Διάλεξε αρχείο εικόνας (PNG, JPG ή SVG).'; return; }
+  const r = new FileReader();
+  r.onload = () => { brandLogo = r.result; renderBrand(); if (typeof wRender==='function') wRender(); $('#logoNote').textContent = 'Το λογότυπο μπήκε στην εφαρμογή και στον πίνακα της γραμματείας. Μένει μόνο σε αυτόν τον υπολογιστή.'; };
+  r.readAsDataURL(f);
+});
+
+/* =====================================================================
+   ΣΥΧΝΕΣ ΕΡΩΤΗΣΕΙΣ
+   ===================================================================== */
+const FAQ = [
+  ['Κι αν κάποιοι γονείς δεν κατεβάσουν την εφαρμογή;','Η γραμματεία και οι καθηγητές δουλεύουν κανονικά. Όσοι γονείς δεν μπουν απλώς δεν παίρνουν ειδοποιήσεις, οπότε γι’ αυτούς μένει το τηλέφωνο. Γι’ αυτό ο πρώτος στόχος του πρώτου μήνα είναι να συνδεθούν οι περισσότεροι γονείς. Μπαίνουν με κωδικό πρόσκλησης, και ο γονιός με πολλά παιδιά τα βλέπει όλα σε έναν λογαριασμό.'],
+  ['Πόση δουλειά θέλει να στηθεί;','Τα τμήματα, τα ωράρια και οι καθηγητές μπαίνουν μία φορά. Οι μαθητές περνάνε μαζικά από αρχείο Excel (έως 300 γραμμές ανά αρχείο), με έλεγχο λαθών πριν την εισαγωγή. Στο στήσιμο σας βοηθάμε εμείς.'],
+  ['Τι γίνεται με τα δεδομένα των παιδιών;','Κάθε φροντιστήριο είναι εντελώς ξεχωριστό και κάθε χρήστης βλέπει μόνο ό,τι τον αφορά. Τα δεδομένα ενός ατόμου εξάγονται ή διαγράφονται με ένα κουμπί, αν το ζητήσει ο γονιός. Η πολιτική απορρήτου είναι σε νομικό έλεγχο πριν την κανονική κυκλοφορία.'],
+  ['Κι αν κοπεί το ίντερνετ στην τάξη;','Οι παρουσίες αποθηκεύονται στο κινητό του καθηγητή και στέλνονται μόλις επανέλθει το δίκτυο. Το QR άφιξης θέλει σύνδεση. Χωρίς αυτήν, ο μαθητής σημειώνεται με ένα πάτημα.'],
+  ['Τι γίνεται αν κάτι δεν δουλέψει;','Κάθε πρόβλημα που μας αναφέρετε καταγράφεται και διορθώνεται. Το ιστορικό ενεργειών δείχνει ποιος άλλαξε τι, ώστε να βρίσκεται γρήγορα τι συνέβη.'],
+  ['Δουλεύει σε Android;','Στο iPhone είναι ήδη στο App Store. Στο Android είναι σε κλειστή δοκιμή του Google Play: η Google ζητά τουλάχιστον 12 δοκιμαστές για 14 ημέρες πριν ανοίξει σε όλους. Μέχρι τότε, οι γονείς με Android μπορούν να μπουν ως δοκιμαστές.'],
+  ['Πληρώνουν οι γονείς μέσα από την εφαρμογή;','Όχι ακόμα. Η πληρωμή γίνεται στο φροντιστήριο, και η εφαρμογή κρατά δόσεις, υπόλοιπα και εσωτερικές αποδείξεις. Οι αποδείξεις αυτές δεν είναι φορολογικά παραστατικά. Η online πληρωμή είναι στα επόμενα βήματα.'],
+  ['Βλέπει ένας καθηγητής στοιχεία άλλων τμημάτων;','Όχι. Ο καθηγητής βλέπει μόνο τα τμήματα που διδάσκει, και ο γονιός μόνο τα δικά του παιδιά.'],
+  ['Χρειάζεται υπολογιστής;','Όχι. Όλα γίνονται από το κινητό. Η γραμματεία έχει επιπλέον πίνακα στον υπολογιστή για τα πιο βαριά: εισαγωγή από Excel, έσοδα, αναφορές και Πανελλαδικές.']
+];
+$('#faqList').innerHTML = FAQ.map(([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`).join('');
+
+/* =====================================================================
+   ΑΣΦΑΛΕΙΑ
+   ===================================================================== */
+const TRUST = [
+  ['lock','Κάθε φροντιστήριο ξεχωριστό','Τα δεδομένα του φροντιστηρίου σας δεν φαίνονται σε κανένα άλλο φροντιστήριο της πλατφόρμας. Το ελέγχουν 746 αυτόματα τεστ στους κανόνες πρόσβασης.'],
+  ['users','Ο καθένας βλέπει μόνο τα δικά του','Ο γονιός βλέπει μόνο τα παιδιά του και ο καθηγητής μόνο τα τμήματά του. Οι βαθμοί φαίνονται μόνο μετά τη δημοσίευση.'],
+  ['wifioff','Δουλεύει και χωρίς ίντερνετ','Οι παρουσίες αποθηκεύονται στο κινητό και στέλνονται αυτόματα μόλις βρεθεί δίκτυο.'],
+  ['download','Τα δεδομένα ανήκουν στο φροντιστήριο','Εξαγωγή ή διαγραφή των δεδομένων ενός ατόμου με ένα κουμπί, για κάθε αίτημα γονέα.'],
+  ['shield','Προστασία στα μηνύματα','Αποκλεισμός χρήστη και αναφορά μηνύματος προς τη γραμματεία, με ιστορικό ενεργειών.'],
+  ['__num','1.368','αυτόματοι έλεγχοι περνούν στην τρέχουσα έκδοση: λειτουργίες, κανόνες πρόσβασης και διακομιστής. Η υποδομή είναι το Google Firebase.']
+];
+$('#trustGrid').innerHTML = TRUST.map(([i,t,d])=> i==='__num'
+  ? `<div><span class="big num">${t}</span><p>${d}</p></div>`
+  : `<div>${ic(i,26,1.8)}<h3>${t}</h3><p>${d}</p></div>`).join('');
+
+/* =====================================================================
+   Πλοήγηση: ενεργή ενότητα και πλήκτρα ← →
+   ===================================================================== */
+const secs = $$('main section');
+if ('IntersectionObserver' in window){
+  const io = new IntersectionObserver(es=>{ es.forEach(e=>{ if (e.isIntersecting){ const id = e.target.dataset.secId; $$('.nav a').forEach(a=>a.classList.toggle('on', a.dataset.sec===id)); } }); }, {rootMargin:'-45% 0px -50% 0px'});
+  secs.forEach(s=>io.observe(s));
+}
+document.addEventListener('keydown', e=>{
+  if (e.altKey||e.ctrlKey||e.metaKey) return;
+  const tag = (e.target.tagName||'').toLowerCase();
+  if (['input','textarea','select'].includes(tag) || e.target.isContentEditable) return;
+  if (e.key!=='ArrowRight' && e.key!=='ArrowLeft') return;
+  const y = window.scrollY + 90;
+  let idx = secs.findIndex(s => s.offsetTop > y - 10);
+  let cur = 0; secs.forEach((s,i)=>{ if (s.offsetTop <= y) cur = i; });
+  const next = e.key==='ArrowRight' ? Math.min(secs.length-1, cur+1) : Math.max(0, cur-1);
+  e.preventDefault();
+  secs[next].scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+});
+})();
+</script>
+</body>
+</html>
